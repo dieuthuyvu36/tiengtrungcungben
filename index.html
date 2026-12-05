@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Học Tiếng Trung">
+    <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="">
+    <link id="faviconIcon" rel="icon" type="image/png" href="">
+    
+    <title>Chiến Binh Hán Ngữ - Lớp 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #eef6ff;
+            background-image: 
+                radial-gradient(#c7d2fe 2px, transparent 2px),
+                radial-gradient(#fde68a 1.5px, transparent 1.5px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .cute-card { box-shadow: 0 6px 0px rgba(59, 130, 246, 0.14); }
+        .cute-card-green { box-shadow: 0 6px 0px rgba(16, 185, 129, 0.14); }
+        .cute-card-amber { box-shadow: 0 6px 0px rgba(245, 158, 11, 0.16); }
+        .cute-card-purple { box-shadow: 0 6px 0px rgba(139, 92, 246, 0.14); }
+        .btn-pop { transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .btn-pop:active { transform: scale(0.95) translateY(2px); }
+        .word-chip { transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1); user-select: none; }
+        .word-chip:active { transform: scale(0.92); }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="text-slate-700 pb-20">
+
+    <!-- HEADER -->
+    <header class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 text-white px-3 py-3 md:px-6 md:py-4 shadow-md sticky top-0 z-40 rounded-b-3xl">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-11 h-11 md:w-12 md:h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-2xl md:text-3xl shrink-0 animate-float border border-white/30">
+                    🐼
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-xl md:text-2xl font-black tracking-tight truncate">
+                        HỌC TIẾNG TRUNG 🚀
+                    </h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="syncBadge" class="text-[10px] sm:text-xs bg-white/20 text-white px-2 py-0.5 rounded-full font-bold">↻ Đang kết nối</span>
+                        <button type="button" onclick="forceSyncNow()" class="text-[10px] sm:text-xs bg-amber-300 text-slate-900 hover:bg-amber-200 px-2 py-0.5 rounded-full font-extrabold btn-pop">
+                            🔄 Làm mới
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="bg-white/20 backdrop-blur-sm px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border border-white/30 flex items-center gap-1.5">
+                    <span class="text-lg sm:text-2xl">⭐</span>
+                    <div>
+                        <div class="hidden sm:block text-[9px] uppercase text-sky-100 font-bold leading-none">Sao tuần này</div>
+                        <div class="text-sm sm:text-base font-black text-yellow-300 leading-tight" id="starCount">0</div>
+                    </div>
+                </div>
+
+                <button type="button" id="parentToggleBtn" onclick="requestParentAccess()" class="bg-amber-300 hover:bg-amber-200 text-slate-900 font-black px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm btn-pop flex items-center gap-1.5 text-xs sm:text-sm">
+                    <span id="parentBtnIcon">🔒</span>
+                    <span id="parentBtnLabel">Mẹ Cài Đặt</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CỬA SỔ NHẬP MÃ PIN BẢO MẬT -->
+    <div id="pinModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full border-4 border-amber-300 shadow-2xl text-center">
+            <div class="text-4xl mb-2">🔐</div>
+            <h3 class="text-lg font-black text-slate-800">Góc Dành Cho Mẹ</h3>
+            <p class="text-xs font-bold text-slate-500 mt-1 mb-4">Nhập mã PIN 4 số để mở khóa & chấm bài</p>
+            
+            <input type="password" id="pinInput" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••" 
+                onkeydown="if(event.key==='Enter') verifyPin()"
+                class="w-40 text-center text-3xl tracking-[0.4em] font-black p-2.5 rounded-2xl border-2 border-amber-300 bg-amber-50 outline-none mb-2">
+            
+            <div id="pinError" class="text-xs font-bold text-rose-500 h-4 mb-3"></div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="closePinModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold py-2.5 rounded-xl text-sm">Hủy</button>
+                <button type="button" onclick="verifyPin()" class="flex-1 bg-amber-300 hover:bg-amber-400 text-slate-900 font-black py-2.5 rounded-xl shadow text-sm">Mở Khóa</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-4xl mx-auto px-3 sm:px-4 mt-5 space-y-5">
+
+        <!-- BẢNG ĐIỀU KHIỂN DÀNH RIÊNG CHO PHỤ HUYNH -->
+        <section id="parentPanel" class="hidden bg-white border-4 border-amber-300 rounded-3xl p-4 sm:p-6 shadow-xl">
+            <div class="flex flex-wrap justify-between items-center border-b-2 border-slate-100 pb-3 mb-5 gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-amber-600 flex items-center gap-2">
+                        <span>🛠️</span> BẢNG ĐIỀU KHIỂN CỦA MẸ
+                    </h2>
+                    <p class="text-xs font-bold text-emerald-700 mt-0.5">💡 Chế độ chấm bài đang bật: Mẹ kéo xuống dưới để bấm nút ✓ / ✗ sửa điểm từng câu cho con nhé!</p>
+                </div>
+                <button type="button" onclick="lockParentMode()" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>🔒</span> Khóa & Đóng
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Cột 1: Lớp cô Lan Anh -->
+                <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 flex flex-col justify-between">
+                    <div class="space-y-2.5 text-sm">
+                        <h3 class="font-extrabold text-sky-800 flex items-center gap-2">
+                            <span>👩‍🏫</span> 1. Lịch Lớp Cô Lan Anh
+                        </h3>
+                        <div>
+                            <label class="font-bold text-xs block mb-1">Ngày & Giờ học:</label>
+                            <input type="text" id="inputZoomTime" class="w-full p-2.5 rounded-xl border border-sky-300 bg-white text-xs sm:text-sm">
+                        </div>
+                        <div>
+                            <label class="font-bold text-xs block mb-1">Link phòng Zoom:</label>
+                            <input type="url" id="inputZoomLink" class="w-full p-2.5 rounded-xl border border-sky-300 bg-white text-xs sm:text-sm">
+                        </div>
+                        <div>
+                            <label class="font-bold text-xs block mb-1">Ghi chú / ID & Pass:</label>
+                            <input type="text" id="inputZoomNote" class="w-full p-2.5 rounded-xl border border-sky-300 bg-white text-xs sm:text-sm">
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveZoomInfo()" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-2.5 rounded-xl mt-4 shadow text-sm btn-pop">
+                        💾 Lưu Lịch Zoom
+                    </button>
+                </div>
+
+                <!-- Cột 2: Bài tập về nhà, Nhiều Link & Đính kèm File -->
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 flex flex-col justify-between">
+                    <div class="space-y-2.5 text-sm">
+                        <h3 class="font-extrabold text-emerald-800 flex items-center gap-2">
+                            <span>📚</span> 2. Bài Tập Về Nhà
+                        </h3>
+                        <div>
+                            <label class="font-bold text-xs block mb-1">Danh sách bài (Mỗi dòng 1 mục):</label>
+                            <textarea id="inputHomeworkList" rows="3" placeholder="Viết từ mới mỗi từ 3 dòng&#10;Đọc bài khóa trang 15" class="w-full p-2.5 rounded-xl border border-emerald-300 bg-white text-xs sm:text-sm"></textarea>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="font-bold text-xs">Link bài tập online:</label>
+                                <button type="button" onclick="addLinkInputRow()" class="bg-emerald-200 hover:bg-emerald-300 text-emerald-900 font-extrabold px-2.5 py-1 rounded-lg text-xs">
+                                    + Thêm link
+                                </button>
+                            </div>
+                            <div id="dynamicLinksContainer" class="space-y-2 max-h-28 overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <!-- MỤC UPLOAD FILE ĐÍNH KÈM CHO BTVN -->
+                        <div class="pt-2 border-t border-emerald-200">
+                            <label class="font-extrabold text-xs block mb-1 text-emerald-900">📎 Đính kèm file cho con (dưới 2.5MB/file):</label>
+                            <input type="file" id="hwFileUpload" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.mp3,.m4a,.txt" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer"/>
+                            <div id="hwFileUploadStatus" class="text-[11px] font-bold text-emerald-700 mt-1"></div>
+                            <div id="parentHwFilesList" class="space-y-1.5 mt-1.5 max-h-28 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                    <button type="button" id="btnSaveHomework" onclick="saveHomework()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl mt-4 shadow text-sm btn-pop">
+                        ➕ Cập Nhật BTVN
+                    </button>
+                </div>
+
+                <!-- Cột 3: Đề bài, Thưởng tuần & Bảo mật -->
+                <div class="bg-violet-50 p-4 rounded-2xl border border-violet-200 flex flex-col justify-between">
+                    <div class="space-y-2.5 text-sm">
+                        <h3 class="font-extrabold text-violet-800 flex items-center gap-2">
+                            <span>🎁</span> 3. Đề Bài & Đổi Thưởng
+                        </h3>
+
+                        <div class="bg-white p-2.5 rounded-xl border border-violet-200">
+                            <label class="font-extrabold block mb-1 text-[11px] text-violet-900">Link Đồng Bộ Đám Mây (Firebase):</label>
+                            <div class="flex gap-1.5">
+                                <input type="url" id="firebaseUrlInput" class="w-full p-2 rounded-lg border border-violet-200 text-xs">
+                                <button type="button" onclick="saveFirebaseUrl()" class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-2.5 rounded-lg text-xs whitespace-nowrap">Lưu</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="font-bold block mb-1 text-xs text-violet-900">Nạp file PDF đề luyện tập mới:</label>
+                            <input type="file" id="pdfUpload" accept="application/pdf" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-violet-600 file:text-white hover:file:bg-violet-700 cursor-pointer"/>
+                            <div id="pdfStatus" class="text-xs font-bold text-violet-700 mt-1"></div>
+                        </div>
+
+                        <div class="pt-2 border-t border-violet-200 flex gap-1.5">
+                            <input type="text" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="Đổi PIN (4 số)" class="w-full p-2 rounded-xl border border-violet-300 bg-white text-xs font-bold">
+                            <button type="button" onclick="changeParentPin()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 rounded-xl text-xs whitespace-nowrap">Đổi PIN</button>
+                        </div>
+
+                        <button type="button" onclick="claimWeeklyReward()" class="w-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-black py-2 rounded-xl text-xs shadow-sm btn-pop">
+                            🎁 Chốt thưởng tuần & Reset sao về 0
+                        </button>
+
+                        <button type="button" onclick="unlockCurrentLesson()" class="w-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-2 rounded-xl text-xs">
+                            🔓 Mở khóa bài hiện tại cho con làm lại
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="resetAllData()" class="w-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-2 rounded-xl text-xs mt-3">
+                        🔄 Nạp lại 10 bài mặc định mới nhất
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- LƯỚI 2 THẺ TRÊN: LỚP ZOOM & BÀI TẬP VỀ NHÀ -->
+        <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
+            <!-- PHẦN 1: LỚP CÔ LAN ANH -->
+            <div class="bg-white rounded-3xl p-5 border-2 border-sky-200 cute-card relative overflow-hidden flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-sky-100 rounded-2xl flex items-center justify-center text-2xl shrink-0">👩‍🏫</div>
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-black text-sky-900">Lớp Cô Lan Anh</h2>
+                                <p class="text-xs font-bold text-slate-400">Chuẩn bị sách vở trước 5 phút nhé!</p>
+                            </div>
+                        </div>
+                        <span class="bg-sky-100 text-sky-700 text-[10px] font-black px-2.5 py-1 rounded-full">ZOOM</span>
+                    </div>
+
+                    <div class="bg-sky-50/80 rounded-2xl p-3.5 mb-4 border border-sky-100 space-y-1.5">
+                        <div class="text-sky-900 font-extrabold text-xs sm:text-sm flex items-start gap-1.5">
+                            <span>⏰</span>
+                            <span id="displayZoomTime" class="text-sky-700"></span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-600 font-bold flex items-start gap-1.5">
+                            <span>🔑</span>
+                            <span id="displayZoomNote"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <a id="btnJoinZoom" href="#" target="_blank" onclick="checkZoomLink(event)" class="block w-full text-center bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white font-black text-sm sm:text-base py-3.5 rounded-2xl shadow-md btn-pop">
+                    🎥 VÀO LỚP HỌC ZOOM NGAY
+                </a>
+            </div>
+
+            <!-- PHẦN 2: BÀI TẬP VỀ NHÀ -->
+            <div class="bg-white rounded-3xl p-5 border-2 border-emerald-200 cute-card-green relative overflow-hidden flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-2xl shrink-0">🎯</div>
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-black text-emerald-900">Bài Tập Về Nhà</h2>
+                                <p class="text-xs font-bold text-slate-400">Tích vào ô tròn sau khi làm xong!</p>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2.5 py-1 rounded-full">NHIỆM VỤ</span>
+                    </div>
+
+                    <div id="homeworkChecklist" class="space-y-2 mb-4 max-h-48 overflow-y-auto pr-1">
+                        <p class="text-sm text-slate-400 italic">Hôm nay chưa có bài tập về nhà nào!</p>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div id="homeworkFilesDisplay" class="space-y-2"></div>
+                    <div id="homeworkLinksDisplay" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHU VỰC KHO BÁU PHẦN THƯỞNG TUẦN -->
+        <section class="bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 rounded-3xl p-4 sm:p-6 border-2 border-amber-300 cute-card-amber">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-amber-200/80 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shrink-0">🎁</div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-amber-900">Kho Báu Phần Thưởng Tuần</h2>
+                        <p class="text-xs font-bold text-amber-700" id="rewardStatusSubtitle">Tích lũy sao mỗi ngày để nhận quà cuối tuần từ mẹ!</p>
+                    </div>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-2xl border-2 border-amber-400 shadow-sm flex items-center justify-between sm:justify-end gap-3">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase">Mức thưởng hiện tại</div>
+                        <div class="text-lg sm:text-xl font-black text-orange-600" id="currentWeeklyPrize">20.000đ</div>
+                    </div>
+                    <div class="text-right border-l border-slate-200 pl-3">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase">Tổng sao</div>
+                        <div class="text-lg sm:text-xl font-black text-amber-500" id="weeklyStarDisplay">0 ⭐</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="flex justify-between text-[11px] font-extrabold text-amber-800 mb-1">
+                    <span>0 ⭐</span>
+                    <span>Mốc 50 ⭐ (30k)</span>
+                    <span>Mốc 60–70 ⭐ (50k)</span>
+                </div>
+                <div class="w-full h-4 bg-white rounded-full p-0.5 border border-amber-300 overflow-hidden">
+                    <div id="starProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-3">
+                <div id="tierCardLow" class="bg-white/90 p-2.5 sm:p-3.5 rounded-2xl border-2 border-amber-200 text-center transition">
+                    <div class="text-lg sm:text-2xl mb-0.5">🥉</div>
+                    <div class="text-[11px] sm:text-xs font-extrabold text-slate-500">Dưới 50 Sao</div>
+                    <div class="text-sm sm:text-lg font-black text-slate-800 mt-0.5">20.000đ</div>
+                </div>
+                <div id="tierCardMid" class="bg-white/90 p-2.5 sm:p-3.5 rounded-2xl border-2 border-amber-200 text-center transition">
+                    <div class="text-lg sm:text-2xl mb-0.5">🥈</div>
+                    <div class="text-[11px] sm:text-xs font-extrabold text-slate-500">50 – 59 Sao</div>
+                    <div class="text-sm sm:text-lg font-black text-sky-600 mt-0.5">30.000đ</div>
+                </div>
+                <div id="tierCardHigh" class="bg-white/90 p-2.5 sm:p-3.5 rounded-2xl border-2 border-amber-200 text-center transition">
+                    <div class="text-lg sm:text-2xl mb-0.5">🥇</div>
+                    <div class="text-[11px] sm:text-xs font-extrabold text-slate-500">60 – 70 Sao</div>
+                    <div class="text-sm sm:text-lg font-black text-rose-600 mt-0.5">50.000đ</div>
+                </div>
+            </div>
+
+            <div class="bg-white/70 rounded-2xl p-3 border border-amber-200/80 text-[11px] sm:text-xs font-bold text-slate-600 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                <span>📌 <strong>Cách nhận sao mỗi ngày:</strong></span>
+                <span class="text-sky-700">• Làm đủ 15 câu: <strong>+5⭐</strong></span>
+                <span class="text-emerald-700">• Đúng hết 15/15: <strong>+5⭐</strong></span>
+                <span class="text-amber-700">• Đúng 10–14 câu: <strong>+4⭐</strong></span>
+                <span class="text-slate-600">• Đúng &lt;10 câu: <strong>+3⭐</strong></span>
+            </div>
+        </section>
+
+        <!-- PHẦN 3: THỬ THÁCH LUYỆN TẬP HÀNG NGÀY -->
+        <section class="bg-white rounded-3xl p-4 sm:p-6 md:p-7 border-2 border-violet-200 cute-card-purple">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-slate-100 pb-4 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 bg-violet-100 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shrink-0">🏆</div>
+                    <div>
+                        <h2 class="text-lg sm:text-2xl font-black text-violet-900">Thử Thách Mỗi Ngày</h2>
+                        <p class="text-xs sm:text-sm font-bold text-slate-500">Làm đủ 15 câu & đúng nhiều để nhận tối đa 10⭐/ngày!</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-1.5 bg-violet-50 p-1.5 rounded-2xl border border-violet-200">
+                    <button type="button" onclick="changeLesson(-1)" class="bg-white hover:bg-violet-100 text-violet-800 font-black px-3 py-2 rounded-xl shadow-sm text-xs sm:text-sm btn-pop">◀</button>
+                    <select id="lessonSelector" onchange="selectLesson(this.value)" class="bg-transparent font-black text-violet-900 px-2 py-1 outline-none cursor-pointer text-xs sm:text-sm max-w-[200px] sm:max-w-xs truncate"></select>
+                    <button type="button" onclick="changeLesson(1)" class="bg-white hover:bg-violet-100 text-violet-800 font-black px-3 py-2 rounded-xl shadow-sm text-xs sm:text-sm btn-pop">▶</button>
+                </div>
+            </div>
+
+            <div id="scoreSummaryBanner" class="hidden mb-6"></div>
+            <div id="dailyPracticeArea"></div>
+
+            <div id="completeLessonFooter" class="mt-8 pt-5 border-t-2 border-slate-100 flex justify-center sm:justify-end">
+                <button type="button" onclick="markLessonComplete()" id="btnCompleteLesson" class="w-full sm:w-auto bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 hover:from-amber-500 hover:to-rose-500 text-white font-black text-base sm:text-lg px-8 py-4 rounded-2xl shadow-lg btn-pop">
+                    🎉 NỘP BÀI & NHẬN SAO NGAY!
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function generateAppIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+
+                const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(1, '#4f46e5');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 512, 512);
+
+                ctx.beginPath();
+                ctx.arc(256, 256, 215, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+                ctx.fill();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 48px sans-serif';
+                ctx.fillText('⭐', 65, 115);
+                ctx.fillText('✨', 385, 125);
+                ctx.fillText('🪐', 375, 435);
+
+                ctx.font = '220px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🐼', 250, 245);
+
+                ctx.beginPath();
+                ctx.arc(385, 385, 62, 0, Math.PI * 2);
+                ctx.fillStyle = '#f59e0b';
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 58px sans-serif';
+                ctx.fillText('学', 385, 390);
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+                const appleIcon = document.getElementById('appleTouchIcon');
+                const favIcon = document.getElementById('faviconIcon');
+                if (appleIcon) appleIcon.href = pngDataUrl;
+                if (favIcon) favIcon.href = pngDataUrl;
+            } catch (e) {}
+        }
+
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        const DEFAULT_FIREBASE_URL = "https://benchinese-default-rtdb.firebaseio.com";
+        let firebaseDbUrl = localStorage.getItem('chinese_app_firebase_url') || DEFAULT_FIREBASE_URL;
+        let isParentUnlocked = false;
+        let pendingHwFiles = [];
+
+        const DEFAULT_LESSONS = [
+            {
+                title: "Ngày 1: Bài 01 - Chào hỏi và tên",
+                partA: ["Xin chào!", "Chào thầy cô ạ!", "Cảm ơn bạn!", "Mình tên là Tiểu Minh.", "Bạn tên gì?"],
+                ansA: ["你好!", "老师好!", "谢谢你!", "我叫小明。", "你叫什么名字?"],
+                partB: ["你好吗?", "我很好。", "再见!", "她叫小月。", "你呢?"],
+                ansB: ["Bạn khỏe không?", "Mình rất khỏe.", "Tạm biệt!", "Bạn ấy tên là Tiểu Nguyệt.", "Còn bạn thì sao?"],
+                partC: [["小雨","我","叫"], ["好吗","你[?]"], ["老师","是","她"], ["你","谢谢"], ["他","小文","叫"]],
+                ansC: ["我叫小雨。", "你好吗?", "她是老师。", "谢谢你!", "他叫小文。"]
+            },
+            {
+                title: "Ngày 2: Bài 02 - Gia đình và tuổi",
+                partA: ["Đây là mẹ mình.", "Kia là bố mình.", "Mình chín tuổi.", "Bạn mấy tuổi?", "Nhà mình có bốn người."],
+                ansA: ["这是我妈妈。", "那是我爸爸。", "我九岁。", "你几岁?", "我家有四口人。"],
+                partB: ["这是我的家。", "他十岁了。", "你家有几口人?", "我妈妈是老师。", "她八岁。"],
+                ansB: ["Đây là nhà mình.", "Cậu ấy mười tuổi rồi.", "Nhà bạn có mấy người?", "Mẹ mình là giáo viên.", "Bạn ấy tám tuổi."],
+                partC: [["三口人","我家","有"], ["你妈妈","那","是","吗[?]"], ["十岁","我","了"], ["是","我爸爸","老师"], ["我妈妈","是","这"]],
+                ansC: ["我家有三口人。", "那是你妈妈吗?", "我十岁了。", "我爸爸是老师。", "这是我妈妈。"]
+            },
+            {
+                title: "Ngày 3: Bài 03 - Số đếm và đồ dùng",
+                partA: ["Mình có ba quyển sách.", "Đây là cái cốc của mình.", "Kia là bàn của bạn.", "Bạn có mấy quyển sách?", "Đây là cái gì?"],
+                ansA: ["我有三本书。", "这是我的杯子。", "那是你的桌子。", "你有几本书?", "这是什么?"],
+                partB: ["那是一把椅子。", "我有两个杯子。", "这是你的书吗?", "他有五本书。", "那个杯子是我的。"],
+                ansB: ["Kia là một cái ghế.", "Mình có hai cái cốc.", "Đây là sách của bạn phải không?", "Cậu ấy có năm quyển sách.", "Cái cốc kia là của mình."],
+                partC: [["一本书","我","有"], ["你的椅子","这","是","吗[?]"], ["有","她","四本书"], ["我的桌子","那","是"], ["两个杯子","我","有"]],
+                ansC: ["我有一本书。", "这是你的椅子吗?", "她有四本书。", "那是我的桌子。", "我有两个杯子。"]
+            },
+            {
+                title: "Ngày 4: Bài 04 - Con vật em yêu",
+                partA: ["Mình có một con mèo.", "Bạn có chó không?", "Kia là chó của mình.", "Nhà mình không có mèo.", "Con mèo ở đâu?"],
+                ansA: ["我有一只猫。", "你有狗吗?", "那是我的狗。", "我家没有猫。", "猫在哪儿?"],
+                partB: ["我有两只狗。", "这是你的小猫吗?", "她没有狗。", "我的猫在家。", "他有三只猫。"],
+                ansB: ["Mình có hai con chó.", "Đây là mèo con của bạn phải không?", "Bạn ấy không có chó.", "Mèo của mình ở nhà.", "Cậu ấy có ba con mèo."],
+                partC: [["猫","我","没有"], ["一只狗","你","有","吗[?]"], ["我的猫","是","这"], ["两只猫","有","她"], ["在家","我的狗"]],
+                ansC: ["我没有猫。", "你有一只狗吗?", "这是我的猫。", "她有两只猫。", "我的狗在家。"]
+            },
+            {
+                title: "Ngày 5: Bài 05 - Bạn bè và trường học",
+                partA: ["Mình là học sinh.", "Cậu ấy là bạn của mình.", "Cô ấy không phải là giáo viên.", "Bạn học tiếng Trung không?", "Hôm nay mình đến trường."],
+                ansA: ["我是学生。", "他是我的朋友。", "她不是老师。", "你学汉语吗?", "我今天去学校。"],
+                partB: ["她是我的老师。", "你会说汉语吗?", "我在学校。", "他不学汉语。", "她在看书。"],
+                ansB: ["Cô ấy là giáo viên của mình.", "Bạn biết nói tiếng Trung không?", "Mình ở trường.", "Cậu ấy không học tiếng Trung.", "Bạn ấy đang đọc sách."],
+                partC: [["学生","我","是"], ["你的老师","她","是","吗[?]"], ["学","我","汉语"], ["我的朋友","是","她"], ["在学校","他","看书"]],
+                ansC: ["我是学生。", "她是你的老师吗?", "我学汉语。", "她是我的朋友。", "他在学校看书。"]
+            },
+            {
+                title: "Ngày 6: Bài 06 - Ăn và uống",
+                partA: ["Mình muốn uống nước.", "Bạn muốn ăn gì?", "Mình không uống trà.", "Cậu ấy đang ăn cơm.", "Mình muốn ăn một quả táo."],
+                ansA: ["我想喝水。", "你想吃什么?", "我不喝茶。", "他在吃饭。", "我想吃一个苹果。"],
+                partB: ["她在喝水。", "你喝茶吗?", "我妈妈想吃米饭。", "我不想吃苹果。", "爸爸想喝一杯茶。"],
+                ansB: ["Bạn ấy đang uống nước.", "Bạn uống trà không?", "Mẹ mình muốn ăn cơm.", "Mình không muốn ăn táo.", "Bố muốn uống một cốc trà."],
+                partC: [["喝水","我","想"], ["吃苹果","你","想","吗[?]"], ["在","他","喝茶"], ["我","米饭","想吃"], ["苹果","她","不吃"]],
+                ansC: ["我想喝水。", "你想吃苹果吗?", "他在喝茶。", "我想吃米饭。", "她不吃苹果。"]
+            },
+            {
+                title: "Ngày 7: Bài 07 - Đồ vật ở đâu?",
+                partA: ["Sách ở trên bàn.", "Cốc của bạn ở đây.", "Con mèo ở dưới ghế.", "Trên bàn có hai quyển sách.", "Cái ghế ở đâu?"],
+                ansA: ["书在桌子上。", "你的杯子在这儿。", "猫在椅子下面。", "桌子上有两本书。", "椅子在哪儿?"],
+                partB: ["我的书在这儿。", "桌子上有一个杯子。", "你的猫在哪儿?", "椅子下面有一只狗。", "这本书是谁的?"],
+                ansB: ["Sách của mình ở đây.", "Trên bàn có một cái cốc.", "Mèo của bạn ở đâu?", "Dưới ghế có một con chó.", "Quyển sách này là của ai?"],
+                partC: [["桌子上","书","在"], ["在","哪儿","你的杯子[?]"], ["椅子下面","猫","在"], ["一个杯子","桌子上","有"], ["是","那个杯子","我的"]],
+                ansC: ["书在桌子上。", "你的杯子在哪儿?", "猫在椅子下面。", "桌子上有一个杯子。", "那个杯子是我的。"]
+            },
+            {
+                title: "Ngày 8: Bài 08 - Ngày và giờ",
+                partA: ["Hôm nay là thứ Hai.", "Ngày mai là thứ mấy?", "Bây giờ là tám giờ.", "Mình đi học lúc bảy giờ.", "Bạn về nhà lúc mấy giờ?"],
+                ansA: ["今天是星期一。", "明天星期几?", "现在八点。", "我七点去学校。", "你几点回家?"],
+                partB: ["今天是星期五。", "明天是六月一号。", "现在几点?", "我下午三点回家。", "我们十二点吃饭。"],
+                ansB: ["Hôm nay là thứ Sáu.", "Ngày mai là ngày 1 tháng 6.", "Bây giờ là mấy giờ?", "Mình về nhà lúc ba giờ chiều.", "Chúng mình ăn cơm lúc mười hai giờ."],
+                partC: [["星期三","今天","是"], ["几点","你","去学校[?]"], ["八点","我","去学校"], ["十二点","我们","吃饭"], ["九点","现在"]],
+                ansC: ["今天是星期三。", "你几点去学校?", "我八点去学校。", "我们十二点吃饭。", "现在九点。"]
+            },
+            {
+                title: "Ngày 9: Bài 09 - Mua trái cây",
+                partA: ["Mình muốn mua hai quả táo.", "Quả táo này bao nhiêu tiền?", "Mẹ đi cửa hàng.", "Cậu ấy mua ba quả táo.", "Cái cốc này giá năm tệ."],
+                ansA: ["我想买两个苹果。", "这个苹果多少钱?", "妈妈去商店。", "他买了三个苹果。", "这个杯子五块钱。"],
+                partB: ["我想去商店。", "你买了什么?", "我买了两个苹果。", "那个杯子多少钱?", "我妈妈在商店买水果。"],
+                ansB: ["Mình muốn đi cửa hàng.", "Bạn đã mua gì?", "Mình đã mua hai quả táo.", "Cái cốc kia bao nhiêu tiền?", "Mẹ mình mua trái cây ở cửa hàng."],
+                partC: [["去","我","商店"], ["多少钱","这个杯子[?]"], ["三个苹果","我","买了"], ["妈妈","买水果","去商店"], ["两个杯子","她","想买"]],
+                ansC: ["我去商店。", "这个杯子多少钱?", "我买了三个苹果。", "妈妈去商店买水果。", "她想买两个杯子。"]
+            },
+            {
+                title: "Ngày 10: Bài 10 - Thời tiết và hoạt động",
+                partA: ["Hôm nay trời rất nóng.", "Hôm qua trời mưa.", "Ngày mai bạn có đến nhà mình không?", "Chiều nay mình muốn xem phim.", "Hôm nay mình đọc sách ở nhà."],
+                ansA: ["今天很热。", "昨天下雨了。", "你明天来我家吗?", "我今天下午想看电影。", "我今天在家看书。"],
+                partB: ["今天很冷。", "明天天气怎么样?", "他今天不去学校。", "我下午想看电视。", "我和妈妈去看电影。"],
+                ansB: ["Hôm nay trời rất lạnh.", "Thời tiết ngày mai thế nào?", "Hôm nay cậu ấy không đến trường.", "Buổi chiều mình muốn xem tivi.", "Mình đi xem phim cùng mẹ."],
+                partC: [["很热","今天"], ["下雨","今天","吗[?]"], ["她","在家看书","下午"], ["昨天","了","下雨"], ["想看电影","我","明天"]],
+                ansC: ["今天很热。", "今天下雨吗?", "她下午在家看书。", "昨天下雨了。", "我明天想看电影。"]
+            }
+        ];
+
+        let appData = {
+            updatedAt: 0,
+            parentPin: "1234",
+            stars: 0,
+            zoom: {
+                time: "Thứ 5: 21:00 - 22:00; Chủ Nhật: 20:30 - 21:30",
+                link: "https://zoom.us/j/4643675162?pwd=jsz2TATKDzqV93S6ze2UG3TgOg8apy.1",
+                note: "ID cuộc họp: 464 367 5162 | Mật mã: 666666"
+            },
+            homework: {
+                items: [],
+                links: [],
+                filesMeta: []
+            },
+            lessons: DEFAULT_LESSONS,
+            answers: {},
+            manualGrades: {},
+            lessonStars: {},
+            scores: {},
+            currentLessonIndex: 0,
+            completedLessons: []
+        };
+
+        window.onload = async function() {
+            generateAppIcon();
+
+            const saved = localStorage.getItem('chinese_app_v13');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appData = { ...appData, ...parsed };
+                    ensureDataStructure();
+                } catch (e) {}
+            }
+            renderAll();
+
+            if (firebaseDbUrl) {
+                await pullFromCloud(true);
+                setInterval(() => pullFromCloud(false), 5000);
+            }
+        };
+
+        function ensureDataStructure() {
+            if (!appData.parentPin) appData.parentPin = "1234";
+            if (!appData.homework) appData.homework = { items: [], links: [], filesMeta: [] };
+            if (!Array.isArray(appData.homework.items)) appData.homework.items = [];
+            if (!Array.isArray(appData.homework.links)) appData.homework.links = [];
+            if (!Array.isArray(appData.homework.filesMeta)) appData.homework.filesMeta = [];
+            if (!appData.answers) appData.answers = {};
+            if (!appData.manualGrades) appData.manualGrades = {};
+            if (!appData.lessonStars) appData.lessonStars = {};
+            if (!appData.scores) appData.scores = {};
+            if (!Array.isArray(appData.completedLessons)) appData.completedLessons = [];
+            if (!appData.lessons || appData.lessons.length === 0) {
+                appData.lessons = DEFAULT_LESSONS;
+            }
+        }
+
+        // --- XỬ LÝ UPLOAD & TẢI FILE RIÊNG BIỆT TRÊN FIREBASE ---
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        }
+
+        function getFileIcon(fileName) {
+            const ext = String(fileName || "").split('.').pop().toLowerCase();
+            if (ext === 'pdf') return '📕';
+            if (['doc', 'docx'].includes(ext)) return '📘';
+            if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return '🖼️';
+            if (['mp3', 'm4a', 'wav'].includes(ext)) return '🔊';
+            return '📄';
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                if (file.type && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const img = new Image();
+                        img.onload = function() {
+                            const maxDim = 1280;
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxDim || h > maxDim) {
+                                if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/jpeg', 0.78));
+                        };
+                        img.onerror = () => resolve(event.target.result);
+                        img.src = event.target.result;
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        document.getElementById('hwFileUpload').addEventListener('change', async function(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            const statusEl = document.getElementById('hwFileUploadStatus');
+            statusEl.innerText = "⏳ Đang đọc file...";
+
+            for (const file of files) {
+                if (file.size > 3 * 1024 * 1024) {
+                    alert(`⚠️ File "${file.name}" nặng (${formatFileSize(file.size)}). Mẹ vui lòng chọn file dưới 2.5MB để đồng bộ qua mạng nhanh và không bị lỗi nhé!`);
+                    continue;
+                }
+                try {
+                    const dataUrl = await readFileAsDataUrl(file);
+                    const fileId = "f_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7);
+                    pendingHwFiles.push({
+                        id: fileId,
+                        name: file.name,
+                        type: file.type || 'application/octet-stream',
+                        size: formatFileSize(file.size),
+                        dataUrl: dataUrl,
+                        isNew: true
+                    });
+                } catch (err) {
+                    alert(`❌ Không đọc được file "${file.name}"`);
+                }
+            }
+
+            e.target.value = '';
+            statusEl.innerText = pendingHwFiles.length > 0 ? `✅ Đã chọn ${pendingHwFiles.length} file. Bấm "Cập Nhật BTVN" để gửi cho con!` : "";
+            renderParentPendingFiles();
+        });
+
+        function removePendingHwFile(index) {
+            pendingHwFiles.splice(index, 1);
+            renderParentPendingFiles();
+        }
+
+        function renderParentPendingFiles() {
+            const listEl = document.getElementById('parentHwFilesList');
+            if (!listEl) return;
+            if (pendingHwFiles.length === 0) {
+                listEl.innerHTML = '';
+                return;
+            }
+            listEl.innerHTML = pendingHwFiles.map((f, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-emerald-300 text-xs">
+                    <span class="truncate font-bold text-slate-700">${getFileIcon(f.name)} ${f.name} <span class="text-slate-400 font-normal">(${f.size})</span></span>
+                    <button type="button" onclick="removePendingHwFile(${idx})" class="text-rose-500 font-black px-1.5 hover:bg-rose-100 rounded">✖</button>
+                </div>
+            `).join('');
+        }
+
+        function dataUrlToBlob(dataUrl) {
+            const parts = dataUrl.split(',');
+            const mimeMatch = parts[0].match(/:(.*?);/);
+            const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+            const byteStr = atob(parts[1]);
+            const ab = new ArrayBuffer(byteStr.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteStr.length; i++) {
+                ia[i] = byteStr.charCodeAt(i);
+            }
+            return new Blob([ab], { type: mime });
+        }
+
+        async function downloadHwFile(index) {
+            const filesMeta = appData.homework?.filesMeta || [];
+            const meta = filesMeta[index];
+            if (!meta) return;
+
+            const btn = document.getElementById(`btnDownloadFile_${index}`);
+            const oldText = btn ? btn.innerHTML : "";
+            if (btn) btn.innerHTML = `<span class="mx-auto font-black text-amber-800">⏳ Đang tải file từ mây...</span>`;
+
+            try {
+                let dataUrl = sessionStorage.getItem(`hw_file_cache_${meta.id}`);
+                if (!dataUrl && firebaseDbUrl) {
+                    const res = await fetch(`${firebaseDbUrl}/chinese_grade4_files/${meta.id}.json`);
+                    if (!res.ok) throw new Error("Không tải được file từ Firebase");
+                    const fileData = await res.json();
+                    if (fileData && fileData.dataUrl) {
+                        dataUrl = fileData.dataUrl;
+                        try { sessionStorage.setItem(`hw_file_cache_${meta.id}`, dataUrl); } catch (e) {}
+                    }
+                }
+
+                if (!dataUrl) throw new Error("File trống hoặc đã bị xóa.");
+
+                const blob = dataUrlToBlob(dataUrl);
+                const blobUrl = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = meta.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+            } catch (err) {
+                alert("❌ Lỗi khi tải file: " + err.message);
+            } finally {
+                if (btn) btn.innerHTML = oldText;
+            }
+        }
+
+        // --- CÔNG THỨC TÍNH SAO THEO QUY TẮC CỦA MẸ ---
+        function calculateLessonRewards(lIdx) {
+            const lesson = appData.lessons[lIdx];
+            let correctCount = 0;
+            let pendingCount = 0;
+            let answeredCount = 0;
+            let totalCount = lesson.partA.length + lesson.partB.length + lesson.partC.length;
+
+            lesson.partA.forEach((_, i) => {
+                const ans = appData.answers[`${lIdx}_A_${i}`];
+                if (ans && String(ans).trim().length > 0) answeredCount++;
+                const res = gradeQuestion(lesson, lIdx, 'A', i, ans);
+                if (res.status === 'correct') correctCount++;
+                else if (res.status === 'pending') pendingCount++;
+            });
+
+            lesson.partB.forEach((_, i) => {
+                const ans = appData.answers[`${lIdx}_B_${i}`];
+                if (ans && String(ans).trim().length > 0) answeredCount++;
+                const res = gradeQuestion(lesson, lIdx, 'B', i, ans);
+                if (res.status === 'correct') correctCount++;
+                else if (res.status === 'pending') pendingCount++;
+            });
+
+            lesson.partC.forEach((_, i) => {
+                const ans = appData.answers[`${lIdx}_C_${i}`];
+                if (Array.isArray(ans) && ans.length > 0) answeredCount++;
+                const res = gradeQuestion(lesson, lIdx, 'C', i, ans);
+                if (res.status === 'correct') correctCount++;
+                else if (res.status === 'pending') pendingCount++;
+            });
+
+            const isAllAnswered = (answeredCount === totalCount && totalCount > 0);
+            const completionStars = isAllAnswered ? 5 : 0;
+
+            let accuracyStars = 0;
+            if (correctCount === totalCount && totalCount > 0) {
+                accuracyStars = 5;
+            } else if (correctCount >= 10) {
+                accuracyStars = 4;
+            } else {
+                accuracyStars = 3;
+            }
+
+            const totalStarsEarned = completionStars + accuracyStars;
+            return {
+                correctCount,
+                pendingCount,
+                answeredCount,
+                totalCount,
+                isAllAnswered,
+                completionStars,
+                accuracyStars,
+                totalStarsEarned
+            };
+        }
+
+        function getWeeklyRewardTier(stars) {
+            if (stars >= 60) {
+                return { prize: "50.000đ", tier: "high", nextGoal: "🎉 Tuyệt vời! Con đã đạt mốc thưởng cao nhất tuần (50k)!" };
+            } else if (stars >= 50) {
+                return { prize: "30.000đ", tier: "mid", nextGoal: `Chỉ cần thêm ${60 - stars} ⭐ nữa là đạt mốc 50.000đ!` };
+            } else {
+                return { prize: "20.000đ", tier: "low", nextGoal: `Cần thêm ${50 - stars} ⭐ nữa để lên mốc 30.000đ!` };
+            }
+        }
+
+        // --- HỆ THỐNG ĐỒNG BỘ ĐÁM MÂY ---
+        function cleanFirebaseUrl(url) {
+            let clean = url.trim().replace(/\/+$/, "");
+            if (clean && !clean.startsWith("http")) clean = "https://" + clean;
+            return clean;
+        }
+
+        function saveFirebaseUrl() {
+            const raw = document.getElementById('firebaseUrlInput').value;
+            const clean = cleanFirebaseUrl(raw);
+            if (!clean) {
+                localStorage.removeItem('chinese_app_firebase_url');
+                firebaseDbUrl = "";
+                updateSyncBadge("offline");
+                alert("Đã ngắt kết nối đám mây.");
+                return;
+            }
+            firebaseDbUrl = clean;
+            localStorage.setItem('chinese_app_firebase_url', firebaseDbUrl);
+            pullFromCloud(true).then(() => alert("✅ Đã kết nối và đồng bộ thành công!"));
+        }
+
+        async function forceSyncNow() {
+            if (!firebaseDbUrl) return;
+            updateSyncBadge("syncing");
+            await pullFromCloud(true);
+        }
+
+        async function pushToCloud() {
+            if (!firebaseDbUrl) return false;
+            updateSyncBadge("syncing");
+            try {
+                appData.updatedAt = Date.now();
+                localStorage.setItem('chinese_app_v13', JSON.stringify(appData));
+                const res = await fetch(`${firebaseDbUrl}/chinese_grade4_yct1.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appData)
+                });
+                if (!res.ok) throw new Error("Lỗi kết nối");
+                updateSyncBadge("online");
+                return true;
+            } catch (err) {
+                updateSyncBadge("error");
+                return false;
+            }
+        }
+
+        async function pullFromCloud(isInitialLoad = false) {
+            if (!firebaseDbUrl) return;
+            if (!isInitialLoad && isParentUnlocked) return;
+            if (!isInitialLoad && document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+
+            try {
+                const res = await fetch(`${firebaseDbUrl}/chinese_grade4_yct1.json?t=${Date.now()}`);
+                if (!res.ok) throw new Error("Lỗi tải dữ liệu");
+                const cloudData = await res.json();
+                updateSyncBadge("online");
+
+                if (cloudData && (cloudData.updatedAt || 0) > (appData.updatedAt || 0)) {
+                    appData = { ...appData, ...cloudData };
+                    ensureDataStructure();
+                    localStorage.setItem('chinese_app_v13', JSON.stringify(appData));
+                    renderAll();
+                } else if (!cloudData && (appData.updatedAt || 0) > 0) {
+                    await pushToCloud();
+                }
+            } catch (err) {
+                updateSyncBadge("error");
+            }
+        }
+
+        function updateSyncBadge(status) {
+            const badge = document.getElementById('syncBadge');
+            if (!badge) return;
+            if (!firebaseDbUrl || status === "offline") {
+                badge.innerText = "● Lưu nội bộ";
+                badge.className = "text-[10px] sm:text-xs bg-white/20 text-white px-2 py-0.5 rounded-full font-bold";
+            } else if (status === "syncing") {
+                badge.innerText = "↻ Đang đồng bộ";
+                badge.className = "text-[10px] sm:text-xs bg-amber-300 text-slate-900 px-2 py-0.5 rounded-full font-bold";
+            } else if (status === "online") {
+                badge.innerText = "☁️ Đã đồng bộ";
+                badge.className = "text-[10px] sm:text-xs bg-emerald-400 text-slate-950 px-2 py-0.5 rounded-full font-black";
+            } else {
+                badge.innerText = "⚠️ Lỗi mạng";
+                badge.className = "text-[10px] sm:text-xs bg-rose-500 text-white px-2 py-0.5 rounded-full font-bold";
+            }
+        }
+
+        let typingTimer = null;
+        function saveData() {
+            appData.updatedAt = Date.now();
+            localStorage.setItem('chinese_app_v13', JSON.stringify(appData));
+            renderAll();
+            pushToCloud();
+        }
+
+        function saveDataSilent() {
+            appData.updatedAt = Date.now();
+            localStorage.setItem('chinese_app_v13', JSON.stringify(appData));
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => pushToCloud(), 1000);
+        }
+
+        // --- XÁC THỰC MÃ PIN & CHẾ ĐỘ PHỤ HUYNH ---
+        function requestParentAccess() {
+            if (isParentUnlocked) {
+                lockParentMode();
+                return;
+            }
+            document.getElementById('pinInput').value = '';
+            document.getElementById('pinError').innerText = '';
+            document.getElementById('pinModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('pinInput').focus(), 100);
+        }
+
+        function closePinModal() {
+            document.getElementById('pinModal').classList.add('hidden');
+        }
+
+        function verifyPin() {
+            const entered = document.getElementById('pinInput').value.trim();
+            if (entered === appData.parentPin) {
+                closePinModal();
+                openParentMode();
+            } else {
+                document.getElementById('pinError').innerText = "❌ Sai mã PIN!";
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinInput').focus();
+            }
+        }
+
+        function openParentMode() {
+            isParentUnlocked = true;
+            document.getElementById('parentPanel').classList.remove('hidden');
+            document.getElementById('parentBtnIcon').innerText = "🔓";
+            document.getElementById('parentBtnLabel').innerText = "Đang Mở";
+            
+            document.getElementById('firebaseUrlInput').value = firebaseDbUrl;
+            document.getElementById('inputZoomTime').value = appData.zoom.time;
+            document.getElementById('inputZoomLink').value = appData.zoom.link;
+            document.getElementById('inputZoomNote').value = appData.zoom.note;
+            
+            const hwItems = appData.homework.items || [];
+            document.getElementById('inputHomeworkList').value = hwItems.map(i => i.text).join('\n');
+            
+            const container = document.getElementById('dynamicLinksContainer');
+            container.innerHTML = '';
+            const hwLinks = appData.homework.links || [];
+            if (hwLinks.length === 0) addLinkInputRow();
+            else hwLinks.forEach(l => addLinkInputRow(l.title, l.url));
+
+            pendingHwFiles = (appData.homework.filesMeta || []).map(m => ({ ...m, isNew: false }));
+            document.getElementById('hwFileUploadStatus').innerText = '';
+            renderParentPendingFiles();
+
+            renderAll();
+        }
+
+        function lockParentMode() {
+            isParentUnlocked = false;
+            document.getElementById('parentPanel').classList.add('hidden');
+            document.getElementById('parentBtnIcon').innerText = "🔒";
+            document.getElementById('parentBtnLabel').innerText = "Mẹ Cài Đặt";
+            renderAll();
+            pullFromCloud(true);
+        }
+
+        function changeParentPin() {
+            const newPin = document.getElementById('newPinInput').value.trim();
+            if (!/^\d{4}$/.test(newPin)) {
+                alert("⚠️ Mã PIN mới phải gồm đúng 4 chữ số!");
+                return;
+            }
+            appData.parentPin = newPin;
+            document.getElementById('newPinInput').value = '';
+            saveData();
+            alert(`✅ Đã đổi mã PIN thành: ${newPin}`);
+        }
+
+        function claimWeeklyReward() {
+            const tierInfo = getWeeklyRewardTier(appData.stars);
+            if (confirm(`Con đang có ${appData.stars} ⭐ (Mức thưởng tuần: ${tierInfo.prize}).\n\nMẹ xác nhận đã trao thưởng và đặt lại số sao về 0 cho tuần mới nhé?`)) {
+                appData.stars = 0;
+                appData.lessonStars = {};
+                saveData();
+                alert("🎉 Đã chốt thưởng tuần và đặt lại bộ đếm sao về 0 cho tuần mới!");
+            }
+        }
+
+        function unlockCurrentLesson() {
+            const idx = appData.currentLessonIndex;
+            const pos = appData.completedLessons.indexOf(idx);
+            if (pos !== -1) {
+                const prevStars = appData.lessonStars[idx] || 0;
+                appData.stars = Math.max(0, appData.stars - prevStars);
+                delete appData.lessonStars[idx];
+
+                appData.completedLessons.splice(pos, 1);
+                delete appData.scores[idx];
+                Object.keys(appData.manualGrades).forEach(k => {
+                    if (k.startsWith(`${idx}_`)) delete appData.manualGrades[k];
+                });
+                saveData();
+                alert("✅ Đã mở khóa bài tập này để con làm lại!");
+            } else {
+                alert("Bài tập này hiện vẫn đang mở.");
+            }
+        }
+
+        // --- MẸ CHẤM LẠI TỪNG CÂU (NÚT ✓ / ✗) ---
+        function setManualGrade(ansKey, isCorrect) {
+            appData.manualGrades[ansKey] = isCorrect;
+            const lIdx = parseInt(ansKey.split('_')[0]);
+            const rewards = calculateLessonRewards(lIdx);
+            appData.scores[lIdx] = rewards.correctCount;
+
+            const prevStars = appData.lessonStars[lIdx] || 0;
+            const diff = rewards.totalStarsEarned - prevStars;
+            appData.stars = Math.max(0, appData.stars + diff);
+            appData.lessonStars[lIdx] = rewards.totalStarsEarned;
+
+            saveData();
+        }
+
+        // --- CÀI ĐẶT ZOOM & BTVN ---
+        function addLinkInputRow(title = '', url = '') {
+            const container = document.getElementById('dynamicLinksContainer');
+            const row = document.createElement('div');
+            row.className = 'flex gap-1.5 items-center link-input-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Tên link" value="${String(title).replace(/"/g, '&quot;')}" class="w-1/3 p-2 rounded-xl border border-emerald-300 bg-white text-xs link-title">
+                <input type="url" placeholder="https://..." value="${String(url).replace(/"/g, '&quot;')}" class="flex-1 p-2 rounded-xl border border-emerald-300 bg-white text-xs link-url">
+                <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 font-bold px-1.5 hover:bg-rose-100 rounded-lg">✖</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function saveZoomInfo() {
+            appData.zoom.time = document.getElementById('inputZoomTime').value || "Chưa đặt lịch";
+            appData.zoom.link = document.getElementById('inputZoomLink').value.trim();
+            appData.zoom.note = document.getElementById('inputZoomNote').value || "";
+            saveData();
+            alert("✅ Đã lưu thông tin lớp Zoom!");
+        }
+
+        function checkZoomLink(e) {
+            if (!appData.zoom.link) {
+                e.preventDefault();
+                alert("Mẹ chưa nhập đường link Zoom!");
+            }
+        }
+
+        async function saveHomework() {
+            if (!appData.homework) appData.homework = { items: [], links: [], filesMeta: [] };
+            const btn = document.getElementById('btnSaveHomework');
+            const statusEl = document.getElementById('hwFileUploadStatus');
+            btn.disabled = true;
+            btn.innerText = "⏳ Đang tải file lên mây...";
+
+            try {
+                const rawText = document.getElementById('inputHomeworkList').value || "";
+                const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+                const oldItems = appData.homework.items || [];
+                appData.homework.items = lines.map(text => {
+                    const existing = oldItems.find(old => old.text === text);
+                    return { text: text, done: existing ? existing.done : false };
+                });
+                
+                const linkRows = document.querySelectorAll('#dynamicLinksContainer .link-input-row');
+                const links = [];
+                linkRows.forEach((row, index) => {
+                    const title = row.querySelector('.link-title')?.value.trim() || "";
+                    const url = row.querySelector('.link-url')?.value.trim() || "";
+                    if (url) links.push({ title: title || `Link bài tập ${index + 1}`, url: url });
+                });
+                appData.homework.links = links;
+
+                const newMetaList = [];
+                for (const f of pendingHwFiles) {
+                    if (f.isNew && f.dataUrl) {
+                        if (firebaseDbUrl) {
+                            const upRes = await fetch(`${firebaseDbUrl}/chinese_grade4_files/${f.id}.json`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ name: f.name, type: f.type, dataUrl: f.dataUrl })
+                            });
+                            if (!upRes.ok) throw new Error(`Không đẩy được file "${f.name}" lên đám mây.`);
+                        }
+                        try { sessionStorage.setItem(`hw_file_cache_${f.id}`, f.dataUrl); } catch (e) {}
+                        f.isNew = false;
+                    }
+                    newMetaList.push({ id: f.id, name: f.name, type: f.type, size: f.size });
+                }
+
+                appData.homework.filesMeta = newMetaList;
+                statusEl.innerText = '';
+                saveData();
+                alert("✅ Đã cập nhật và đồng bộ bài tập về nhà thành công!");
+            } catch (err) {
+                alert("❌ Lỗi lưu file: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "➕ Cập Nhật BTVN";
+            }
+        }
+
+        function toggleHomeworkItem(index) {
+            appData.homework.items[index].done = !appData.homework.items[index].done;
+            saveData();
+        }
+
+        // --- NẠP FILE PDF ĐỀ LUYỆN TẬP MỚI ---
+        document.getElementById('pdfUpload').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById('pdfStatus');
+            statusEl.innerText = "⏳ Đang đọc đề và trích xuất đáp án...";
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+                
+                let pagesText = [];
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const items = textContent.items.sort((a, b) => {
+                        const yDiff = Math.abs(b.transform[5] - a.transform[5]);
+                        if (yDiff > 5) return b.transform[5] - a.transform[5];
+                        return a.transform[4] - b.transform[4];
+                    });
+
+                    let pageStr = "";
+                    let lastY = null;
+                    items.forEach(item => {
+                        if (lastY !== null && Math.abs(lastY - item.transform[5]) > 5) pageStr += "\n";
+                        else pageStr += " ";
+                        pageStr += item.str;
+                        lastY = item.transform[5];
+                    });
+                    pagesText.push(pageStr);
+                }
+
+                const fullText = pagesText.join("\n");
+                const answerSplit = fullText.split(/(?=ĐÁP ÁN\s*\/\s*BÀI)/i);
+                const questionsFullText = answerSplit[0] || fullText;
+                const answersFullText = answerSplit.slice(1).join("\n");
+
+                const answerBlocksMap = {};
+                if (answersFullText) {
+                    const ansBlocks = answersFullText.split(/(?=ĐÁP ÁN\s*\/\s*BÀI\s*\d+)/i);
+                    ansBlocks.forEach(ab => {
+                        const numMatch = ab.match(/BÀI\s*0?(\d+)/i);
+                        if (numMatch) answerBlocksMap[parseInt(numMatch[1])] = ab;
+                    });
+                }
+
+                const firstLessonMatch = questionsFullText.match(/(?:BÀI|Bài)\s*0?1\b/);
+                const contentFromLesson1 = firstLessonMatch ? questionsFullText.substring(firstLessonMatch.index) : questionsFullText;
+                const lessonBlocks = contentFromLesson1.split(/(?=(?:BÀI|Bài)\s*\d+)/).filter(b => b.trim().length > 20);
+                
+                const extractItems = (rawSection, isPartA = false) => {
+                    let clean = rawSection;
+                    if (isPartA) {
+                        const startA = clean.search(/Dịch.*tiếng Việt sang tiếng Trung/i);
+                        if (startA !== -1) clean = clean.substring(startA);
+                    }
+                    clean = clean.replace(/TIẾNG TRUNG LỚP 4 \/ TỪ BẮT ĐẦU ĐẾN HSK1/g, '')
+                                 .replace(/BÀI\s*\d+\s*\/.*PHIẾU\s*\d-\d/g, '')
+                                 .replace(/Dùng mỗi cụm từ một lần\..*/g, '')
+                                 .replace(/Dịch.*tiếng Việt sang tiếng Trung/gi, '')
+                                 .replace(/\|/g, ' ');
+
+                    const qList = [];
+                    const aList = [];
+                    for (let q = 1; q <= 10; q++) {
+                        const numStr = q < 10 ? `0${q}` : `${q}`;
+                        const nextNumStr = (q + 1) < 10 ? `0${q + 1}` : `${q + 1}`;
+                        const regex = new RegExp(`(?:^|\\n|\\s)${numStr}\\.?\\s+([\\s\\S]*?)(?=(?:\\n|\\s)${nextNumStr}\\.?\\s+|$)`);
+                        const match = clean.match(regex);
+                        if (match && match[1]) {
+                            let itemStr = match[1].replace(/\n/g, ' ').replace(/\s+/g, ' ').replace(/\s+\d{2}$/, '').trim();
+                            if (itemStr.includes('=>')) {
+                                const pts = itemStr.split('=>');
+                                qList.push(pts[0].trim());
+                                aList.push(pts[1].trim());
+                            } else {
+                                qList.push(itemStr);
+                                aList.push("");
+                            }
+                        } else {
+                            break;
+                        }
+                    }
+                    return { qList, aList };
+                };
+
+                const parsedLessons = lessonBlocks.map((block, idx) => {
+                    const bNumMatch = block.match(/(?:BÀI|Bài)\s*0?(\d+)/);
+                    const bNum = bNumMatch ? parseInt(bNumMatch[1]) : (idx + 1);
+                    const lines = block.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('TIẾNG TRUNG') && !/^\d{2}$/.test(l));
+                    const titleText = lines[0].includes('-') ? lines[0] : `${lines[0]} - ${lines[1] || ''}`;
+
+                    const splitA = block.split(/B\.?\s+Dịch.*tiếng Trung sang tiếng Việt/i);
+                    const partARaw = splitA[0] || "";
+                    const restBC = splitA[1] || "";
+                    const splitB = restBC.split(/C\.?\s+Xếp từ tiếng Trung thành câu/i);
+                    const partBRaw = splitB[0] || "";
+                    const partCRaw = splitB[1] || "";
+
+                    const resA = extractItems(partARaw, true);
+                    const resB = extractItems(partBRaw, false);
+                    const resC = extractItems(partCRaw, false);
+
+                    const ansBlock = answerBlocksMap[bNum];
+                    if (ansBlock) {
+                        const aSplitA = ansBlock.split(/B\.?\s+Dịch.*tiếng Trung sang tiếng Việt/i);
+                        const aPartARaw = aSplitA[0] || "";
+                        const aRestBC = aSplitA[1] || "";
+                        const aSplitB = aRestBC.split(/C\.?\s+Xếp từ tiếng Trung thành câu/i);
+                        const aPartBRaw = aSplitB[0] || "";
+                        const aPartCRaw = aSplitB[1] || "";
+
+                        const parsedAnsA = extractItems(aPartARaw, true).qList;
+                        const parsedAnsB = extractItems(aPartBRaw, false).qList;
+                        const parsedAnsC = extractItems(aPartCRaw, false).qList;
+
+                        if (parsedAnsA.some(x => x)) resA.aList = parsedAnsA;
+                        if (parsedAnsB.some(x => x)) resB.aList = parsedAnsB;
+                        if (parsedAnsC.some(x => x)) resC.aList = parsedAnsC;
+                    }
+
+                    const partC = resC.qList.map(s => s.split('/').map(w => w.trim()).filter(w => w.length > 0));
+
+                    return {
+                        title: `Ngày ${idx + 1}: ${titleText}`,
+                        partA: resA.qList,
+                        ansA: resA.aList,
+                        partB: resB.qList,
+                        ansB: resB.aList,
+                        partC: partC,
+                        ansC: resC.aList
+                    };
+                });
+
+                if (parsedLessons.length === 0) throw new Error("Không nhận diện được cấu trúc bài.");
+
+                appData.lessons = parsedLessons;
+                appData.currentLessonIndex = 0;
+                appData.completedLessons = [];
+                appData.answers = {};
+                appData.manualGrades = {};
+                appData.lessonStars = {};
+                appData.scores = {};
+                saveData();
+
+                statusEl.innerText = `✅ Đã nạp ${parsedLessons.length} bài tập kèm đáp án tự động!`;
+            } catch (err) {
+                console.error(err);
+                statusEl.innerText = "❌ Có lỗi khi đọc file PDF!";
+            }
+        });
+
+        // --- HỆ THỐNG CHẤM ĐIỂM THÔNG MINH ---
+        function normalizeChinese(str) {
+            return String(str || "")
+                .replace(/[\s\.\,\?\!\。\，\？\！\、\；\：\“\”\"\'\(\)\[\]（）]/g, "")
+                .trim();
+        }
+
+        function normalizeVietnamese(str) {
+            let s = String(str || "").toLowerCase();
+            s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+            s = s.replace(/[\.\,\?\!\-\/\(\)\;\:\"\']/g, " ");
+            s = s.replace(/\b(toi|minh|to|em)\b/g, "minh");
+            s = s.replace(/\b(ban|cau)\b/g, "ban");
+            return s.replace(/\s+/g, " ").trim();
+        }
+
+        function gradeQuestion(lesson, lIdx, part, qIdx, userAnsRaw) {
+            const ansKey = `${lIdx}_${part}_${qIdx}`;
+            const expected = part === 'A' ? (lesson.ansA?.[qIdx] || "")
+                           : part === 'B' ? (lesson.ansB?.[qIdx] || "")
+                           : (lesson.ansC?.[qIdx] || "");
+
+            if (typeof appData.manualGrades[ansKey] === 'boolean') {
+                return {
+                    status: appData.manualGrades[ansKey] ? 'correct' : 'wrong',
+                    expected,
+                    isManual: true
+                };
+            }
+
+            if (!expected) return { status: 'pending', expected: "" };
+
+            if (part === 'A') {
+                const u = normalizeChinese(userAnsRaw);
+                const e = normalizeChinese(expected);
+                const isCorrect = u.length > 0 && u === e;
+                return { status: isCorrect ? 'correct' : 'wrong', expected };
+            }
+
+            if (part === 'B') {
+                const u = normalizeVietnamese(userAnsRaw);
+                const e = normalizeVietnamese(expected);
+                if (!u) return { status: 'wrong', expected };
+                if (u === e) return { status: 'correct', expected };
+                return { status: 'pending', expected };
+            }
+
+            if (part === 'C') {
+                const wordsArr = lesson.partC[qIdx] || [];
+                const selectedIndices = Array.isArray(userAnsRaw) ? userAnsRaw : [];
+                const userSentence = selectedIndices.map(i => wordsArr[i]).join("");
+                const u = normalizeChinese(userSentence);
+                const e = normalizeChinese(expected);
+                const isCorrect = u.length > 0 && u === e;
+                return { status: isCorrect ? 'correct' : 'wrong', expected };
+            }
+
+            return { status: 'pending', expected };
+        }
+
+        // --- THAO TÁC LÀM BÀI CỦA BÉ ---
+        function updateTextAnswer(key, value) {
+            if (appData.completedLessons.includes(appData.currentLessonIndex)) return;
+            appData.answers[key] = value;
+            saveDataSilent();
+        }
+
+        function selectWordChip(lessonIdx, qIdx, wordIdx) {
+            if (appData.completedLessons.includes(lessonIdx)) return;
+            const key = `${lessonIdx}_C_${qIdx}`;
+            if (!appData.answers[key]) appData.answers[key] = [];
+            if (!appData.answers[key].includes(wordIdx)) {
+                appData.answers[key].push(wordIdx);
+                saveData();
+            }
+        }
+
+        function removeSelectedWord(lessonIdx, qIdx, posInAnswer) {
+            if (appData.completedLessons.includes(lessonIdx)) return;
+            const key = `${lessonIdx}_C_${qIdx}`;
+            if (appData.answers[key]) {
+                appData.answers[key].splice(posInAnswer, 1);
+                saveData();
+            }
+        }
+
+        function clearSentenceC(lessonIdx, qIdx) {
+            if (appData.completedLessons.includes(lessonIdx)) return;
+            const key = `${lessonIdx}_C_${qIdx}`;
+            appData.answers[key] = [];
+            saveData();
+        }
+
+        function selectLesson(idx) {
+            appData.currentLessonIndex = parseInt(idx);
+            saveData();
+        }
+
+        function changeLesson(step) {
+            if (appData.lessons.length === 0) return;
+            let newIdx = appData.currentLessonIndex + step;
+            if (newIdx >= 0 && newIdx < appData.lessons.length) {
+                appData.currentLessonIndex = newIdx;
+                saveData();
+                window.scrollTo({ top: document.getElementById('dailyPracticeArea').offsetTop - 80, behavior: 'smooth' });
+            }
+        }
+
+        function markLessonComplete() {
+            const idx = appData.currentLessonIndex;
+            if (!appData.completedLessons.includes(idx)) {
+                const rewards = calculateLessonRewards(idx);
+                const warningMsg = rewards.isAllAnswered 
+                    ? "Con đã làm đủ tất cả 15 câu (+5⭐ chuyên cần)! Bấm OK để nộp bài và nhận sao nhé!"
+                    : `⚠️ Con mới làm ${rewards.answeredCount}/${rewards.totalCount} câu (nếu chưa làm đủ 15 câu sẽ không được +5⭐ chuyên cần). Con vẫn muốn nộp bài chứ?`;
+
+                if (confirm(warningMsg)) {
+                    appData.completedLessons.push(idx);
+                    appData.scores[idx] = rewards.correctCount;
+                    appData.lessonStars[idx] = rewards.totalStarsEarned;
+                    appData.stars += rewards.totalStarsEarned;
+                    
+                    saveData();
+                    window.scrollTo({ top: document.getElementById('scoreSummaryBanner').offsetTop - 90, behavior: 'smooth' });
+                }
+            }
+        }
+
+        function resetAllData() {
+            if (confirm("Bạn có chắc muốn nạp lại bộ 10 bài mặc định (YCT1 - HSK1, 5 câu/phần) và đẩy lên đám mây không?")) {
+                appData.lessons = DEFAULT_LESSONS;
+                appData.currentLessonIndex = 0;
+                appData.completedLessons = [];
+                appData.answers = {};
+                appData.manualGrades = {};
+                appData.lessonStars = {};
+                appData.scores = {};
+                saveData();
+                alert("✅ Đã nạp xong bộ 10 bài tập mới!");
+            }
+        }
+
+        // --- HIỂN THỊ GIAO DIỆN ---
+        function renderParentReviewControls(ansKey, currentStatus) {
+            if (!isParentUnlocked) return "";
+            return `
+                <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-500">👩‍🏫 Mẹ chấm lại:</span>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="setManualGrade('${ansKey}', true)" 
+                            class="px-3 py-1 rounded-lg text-xs font-black transition ${currentStatus === 'correct' ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 hover:bg-emerald-100 text-slate-600'}">
+                            ✓ Tính đúng
+                        </button>
+                        <button type="button" onclick="setManualGrade('${ansKey}', false)" 
+                            class="px-3 py-1 rounded-lg text-xs font-black transition ${currentStatus === 'wrong' ? 'bg-rose-500 text-white shadow-sm' : 'bg-slate-100 hover:bg-rose-100 text-slate-600'}">
+                            ✗ Tính sai
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAll() {
+            document.getElementById('starCount').innerText = `${appData.stars}`;
+            document.getElementById('weeklyStarDisplay').innerText = `${appData.stars} ⭐`;
+
+            const rewardInfo = getWeeklyRewardTier(appData.stars);
+            document.getElementById('currentWeeklyPrize').innerText = rewardInfo.prize;
+            document.getElementById('rewardStatusSubtitle').innerText = rewardInfo.nextGoal;
+
+            const pct = Math.min(100, Math.round((appData.stars / 70) * 100));
+            document.getElementById('starProgressBar').style.width = `${pct}%`;
+
+            const cardLow = document.getElementById('tierCardLow');
+            const cardMid = document.getElementById('tierCardMid');
+            const cardHigh = document.getElementById('tierCardHigh');
+            cardLow.className = `p-2.5 sm:p-3.5 rounded-2xl border-2 text-center transition ${rewardInfo.tier === 'low' ? 'bg-amber-100 border-amber-500 shadow-sm scale-[1.02]' : 'bg-white/80 border-amber-200 opacity-75'}`;
+            cardMid.className = `p-2.5 sm:p-3.5 rounded-2xl border-2 text-center transition ${rewardInfo.tier === 'mid' ? 'bg-sky-100 border-sky-500 shadow-sm scale-[1.02]' : 'bg-white/80 border-amber-200 opacity-75'}`;
+            cardHigh.className = `p-2.5 sm:p-3.5 rounded-2xl border-2 text-center transition ${rewardInfo.tier === 'high' ? 'bg-rose-100 border-rose-500 shadow-sm scale-[1.02]' : 'bg-white/80 border-amber-200 opacity-75'}`;
+
+            // Lớp Zoom
+            document.getElementById('displayZoomTime').innerText = appData.zoom.time;
+            document.getElementById('displayZoomNote').innerText = appData.zoom.note;
+            document.getElementById('btnJoinZoom').href = appData.zoom.link || "#";
+
+            // BTVN
+            const hwContainer = document.getElementById('homeworkChecklist');
+            const hwItems = appData.homework.items || [];
+            if (hwItems.length === 0) {
+                hwContainer.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 italic">Hôm nay chưa có bài tập về nhà nào!</p>`;
+            } else {
+                hwContainer.innerHTML = hwItems.map((item, idx) => `
+                    <label onclick="toggleHomeworkItem(${idx})" class="flex items-center gap-3 p-3 rounded-2xl border-2 cursor-pointer transition ${item.done ? 'bg-emerald-50 border-emerald-300 text-slate-400 line-through' : 'bg-white border-slate-200 hover:border-emerald-400'}">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} class="w-5 h-5 accent-emerald-500 rounded-full cursor-pointer shrink-0">
+                        <span class="font-bold text-xs sm:text-sm flex-1 leading-snug">${item.text}</span>
+                    </label>
+                `).join('');
+            }
+
+            // Hiển thị các file đính kèm trong BTVN để con tải xuống
+            const filesDisplay = document.getElementById('homeworkFilesDisplay');
+            const hwFilesMeta = appData.homework.filesMeta || [];
+            if (hwFilesMeta.length > 0) {
+                filesDisplay.innerHTML = hwFilesMeta.map((f, idx) => `
+                    <button type="button" id="btnDownloadFile_${idx}" onclick="downloadHwFile(${idx})" class="w-full text-left bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-300 font-extrabold py-2.5 px-3.5 rounded-2xl shadow-sm btn-pop flex items-center justify-between gap-2 text-xs sm:text-sm">
+                        <span class="truncate flex items-center gap-2">
+                            <span class="text-base">${getFileIcon(f.name)}</span>
+                            <span class="truncate">${f.name}</span>
+                        </span>
+                        <span class="bg-amber-400 text-slate-900 px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0">⬇️ Tải về</span>
+                    </button>
+                `).join('');
+            } else {
+                filesDisplay.innerHTML = '';
+            }
+
+            // Hiển thị các link bài tập online
+            const linksDisplay = document.getElementById('homeworkLinksDisplay');
+            const hwLinks = appData.homework.links || [];
+            if (hwLinks.length > 0) {
+                linksDisplay.innerHTML = hwLinks.map(l => `
+                    <a href="${l.url}" target="_blank" class="block w-full text-center bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 px-4 rounded-2xl shadow btn-pop flex items-center justify-center gap-2 text-xs sm:text-sm">
+                        <span>🔗</span> <span>${l.title}</span>
+                    </a>
+                `).join('');
+            } else {
+                linksDisplay.innerHTML = '';
+            }
+
+            // Selector bài học
+            const selector = document.getElementById('lessonSelector');
+            selector.innerHTML = appData.lessons.map((l, idx) => {
+                const isDone = appData.completedLessons.includes(idx) ? '✅ ' : '📌 ';
+                return `<option value="${idx}" ${idx === appData.currentLessonIndex ? 'selected' : ''}>${isDone}${l.title}</option>`;
+            }).join('');
+
+            const lIdx = appData.currentLessonIndex;
+            const lesson = appData.lessons[lIdx];
+            const isCompleted = appData.completedLessons.includes(lIdx);
+
+            const scoreBanner = document.getElementById('scoreSummaryBanner');
+            if (isCompleted) {
+                const rewards = calculateLessonRewards(lIdx);
+                const pendingText = rewards.pendingCount > 0 
+                    ? `<div class="text-xs font-bold text-amber-700 mt-1">⏳ Có ${rewards.pendingCount} câu dịch tiếng Việt đang chờ mẹ duyệt thêm!</div>` 
+                    : '';
+
+                const breakdownText = `
+                    <div class="flex flex-wrap gap-1.5 mt-2 justify-center sm:justify-start">
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${rewards.isAllAnswered ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-600'}">
+                            ${rewards.isAllAnswered ? '✅ Làm đủ bài: +5⭐' : '⚠️ Chưa làm đủ 15 câu: +0⭐'}
+                        </span>
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                            🎯 Điểm đúng (${rewards.correctCount}/${rewards.totalCount}): +${rewards.accuracyStars}⭐
+                        </span>
+                    </div>
+                `;
+
+                scoreBanner.classList.remove('hidden');
+                scoreBanner.innerHTML = `
+                    <div class="bg-gradient-to-r from-amber-100 via-yellow-50 to-emerald-100 border-2 border-amber-300 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="text-4xl sm:text-5xl">🌟</span>
+                            <div>
+                                <div class="text-xs font-black text-amber-700 uppercase">KẾT QUẢ & SAO THƯỞNG BÀI NÀY</div>
+                                <div class="text-base sm:text-lg font-black text-slate-800">Con nhận được +${rewards.totalStarsEarned} ⭐ cho bài hôm nay!</div>
+                                ${breakdownText}
+                                ${pendingText}
+                            </div>
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                            <div class="bg-white px-4 py-2 rounded-2xl border-2 border-emerald-400 shadow-sm text-center">
+                                <div class="text-[10px] font-bold text-slate-400 uppercase">Số câu đúng</div>
+                                <div class="text-xl sm:text-2xl font-black text-emerald-600">${rewards.correctCount}/${rewards.totalCount}</div>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-2xl border-2 border-amber-400 shadow-sm text-center">
+                                <div class="text-[10px] font-bold text-slate-400 uppercase">Sao nhận</div>
+                                <div class="text-xl sm:text-2xl font-black text-amber-500">+${rewards.totalStarsEarned}⭐</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                scoreBanner.classList.add('hidden');
+            }
+
+            const htmlPartA = lesson.partA.map((qText, qIdx) => {
+                const ansKey = `${lIdx}_A_${qIdx}`;
+                const savedVal = appData.answers[ansKey] || "";
+                const grade = isCompleted ? gradeQuestion(lesson, lIdx, 'A', qIdx, savedVal) : null;
+                
+                let borderClass = "border-slate-200 bg-white";
+                let feedbackHtml = "";
+                if (isCompleted && grade) {
+                    if (grade.status === 'correct') {
+                        borderClass = "border-emerald-400 bg-emerald-50/50";
+                        feedbackHtml = `<div class="text-xs font-black text-emerald-600 mt-1">✅ Chính xác! ${grade.isManual ? '(Mẹ đã duyệt)' : ''}</div>`;
+                    } else {
+                        borderClass = "border-rose-300 bg-rose-50/50";
+                        feedbackHtml = `<div class="text-xs font-bold text-rose-600 mt-1">❌ Đáp án đúng: <span class="text-base font-black text-slate-800">${grade.expected}</span></div>`;
+                    }
+                    feedbackHtml += renderParentReviewControls(ansKey, grade.status);
+                }
+
+                return `
+                    <div class="p-3.5 rounded-2xl border-2 ${borderClass} flex flex-col md:flex-row md:items-start gap-2.5">
+                        <div class="md:w-1/2 font-bold text-sm sm:text-base text-slate-800 pt-1">
+                            <span class="inline-block bg-sky-100 text-sky-800 font-black px-2 py-0.5 rounded-lg text-xs mr-1.5">${qIdx + 1}</span>
+                            ${qText}
+                        </div>
+                        <div class="md:w-1/2">
+                            <input type="text" value="${savedVal.replace(/"/g, '&quot;')}" 
+                                ${isCompleted ? 'readonly' : ''}
+                                oninput="updateTextAnswer('${ansKey}', this.value)"
+                                placeholder="${isCompleted ? '(Bỏ trống)' : 'Gõ chữ Hán tại đây...'}" 
+                                class="w-full p-2.5 rounded-xl border-2 outline-none font-bold text-base sm:text-lg ${isCompleted ? 'bg-white/90 border-slate-200 text-slate-800' : 'border-sky-200 focus:border-sky-500 text-sky-900 bg-sky-50/40'}">
+                            ${feedbackHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const htmlPartB = lesson.partB.map((qText, qIdx) => {
+                const ansKey = `${lIdx}_B_${qIdx}`;
+                const savedVal = appData.answers[ansKey] || "";
+                const grade = isCompleted ? gradeQuestion(lesson, lIdx, 'B', qIdx, savedVal) : null;
+
+                let borderClass = "border-slate-200 bg-white";
+                let feedbackHtml = "";
+                if (isCompleted && grade) {
+                    if (grade.status === 'correct') {
+                        borderClass = "border-emerald-400 bg-emerald-50/50";
+                        feedbackHtml = `<div class="text-xs font-black text-emerald-600 mt-1">✅ Đúng rồi! ${grade.isManual ? '(Mẹ đã duyệt)' : ''} <span class="font-normal text-slate-500">(Mẫu: ${grade.expected})</span></div>`;
+                    } else if (grade.status === 'pending') {
+                        borderClass = "border-amber-300 bg-amber-50/60";
+                        feedbackHtml = `<div class="text-xs font-extrabold text-amber-700 mt-1">⏳ Chờ mẹ xem lại <span class="font-normal text-slate-600">(Gợi ý mẫu: ${grade.expected})</span></div>`;
+                    } else {
+                        borderClass = "border-rose-300 bg-rose-50/50";
+                        feedbackHtml = `<div class="text-xs font-bold text-rose-600 mt-1">❌ Đáp án đúng: <span class="font-black text-slate-800">${grade.expected}</span></div>`;
+                    }
+                    feedbackHtml += renderParentReviewControls(ansKey, grade.status);
+                }
+
+                return `
+                    <div class="p-3.5 rounded-2xl border-2 ${borderClass} flex flex-col md:flex-row md:items-start gap-2.5">
+                        <div class="md:w-1/2 font-black text-lg sm:text-xl text-slate-800 pt-1">
+                            <span class="inline-block bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-lg text-xs mr-1.5 align-middle">${qIdx + 1}</span>
+                            ${qText}
+                        </div>
+                        <div class="md:w-1/2">
+                            <input type="text" value="${savedVal.replace(/"/g, '&quot;')}" 
+                                ${isCompleted ? 'readonly' : ''}
+                                oninput="updateTextAnswer('${ansKey}', this.value)"
+                                placeholder="${isCompleted ? '(Bỏ trống)' : 'Gõ nghĩa tiếng Việt...'}" 
+                                class="w-full p-2.5 rounded-xl border-2 outline-none font-bold text-sm sm:text-base ${isCompleted ? 'bg-white/90 border-slate-200 text-slate-800' : 'border-emerald-200 focus:border-emerald-500 text-emerald-900 bg-emerald-50/40'}">
+                            ${feedbackHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const htmlPartC = lesson.partC.map((wordsArr, qIdx) => {
+                const ansKey = `${lIdx}_C_${qIdx}`;
+                const selectedIndices = appData.answers[ansKey] || [];
+                const grade = isCompleted ? gradeQuestion(lesson, lIdx, 'C', qIdx, selectedIndices) : null;
+
+                let cardBorder = "border-slate-200 bg-white";
+                let feedbackHtml = "";
+                if (isCompleted && grade) {
+                    if (grade.status === 'correct') {
+                        cardBorder = "border-emerald-400 bg-emerald-50/40";
+                        feedbackHtml = `<div class="text-xs font-black text-emerald-600">✅ Xếp chuẩn xác! ${grade.isManual ? '(Mẹ đã duyệt)' : ''}</div>`;
+                    } else {
+                        cardBorder = "border-rose-300 bg-rose-50/40";
+                        feedbackHtml = `<div class="text-xs font-bold text-rose-600">❌ Đáp án đúng: <span class="text-base font-black text-slate-800">${grade.expected}</span></div>`;
+                    }
+                    feedbackHtml += renderParentReviewControls(ansKey, grade.status);
+                }
+                
+                const selectedHtml = selectedIndices.length === 0 
+                    ? `<span class="text-slate-400 text-xs sm:text-sm italic">${isCompleted ? '(Chưa xếp câu)' : 'Chạm vào thẻ từ bên dưới để xếp...'}</span>`
+                    : selectedIndices.map((wIdx, pos) => `
+                        <button type="button" ${isCompleted ? 'disabled' : `onclick="removeSelectedWord(${lIdx}, ${qIdx}, ${pos})"`} 
+                            class="word-chip bg-amber-300 text-slate-900 font-black text-base sm:text-lg px-3 py-1.5 rounded-xl shadow-sm border-b-2 border-amber-500 ${isCompleted ? 'cursor-default' : 'hover:bg-amber-400'}">
+                            ${wordsArr[wIdx]}
+                        </button>
+                    `).join('');
+
+                const poolHtml = wordsArr.map((word, wIdx) => {
+                    const isUsed = selectedIndices.includes(wIdx);
+                    const disabled = isUsed || isCompleted;
+                    return `
+                        <button type="button" ${disabled ? 'disabled' : `onclick="selectWordChip(${lIdx}, ${qIdx}, ${wIdx})"`}
+                            class="word-chip px-3 py-1.5 rounded-xl font-black text-base sm:text-lg border-2 ${disabled 
+                                ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-default' 
+                                : 'bg-white hover:bg-violet-50 text-violet-900 border-violet-300 shadow-sm cursor-pointer'}">
+                            ${word}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="p-3.5 sm:p-4 rounded-2xl border-2 ${cardBorder} space-y-2.5 flex flex-col justify-between">
+                        <div class="space-y-2.5">
+                            <div class="flex justify-between items-center">
+                                <span class="bg-violet-100 text-violet-800 font-black px-2.5 py-0.5 rounded-lg text-xs">Câu ${qIdx + 1}</span>
+                                ${(!isCompleted && selectedIndices.length > 0) ? `<button type="button" onclick="clearSentenceC(${lIdx}, ${qIdx})" class="text-xs font-bold text-rose-500 hover:underline">Xếp lại ↺</button>` : ''}
+                            </div>
+                            <div class="min-h-[48px] p-2 rounded-xl bg-amber-50/70 border-2 border-dashed border-amber-300 flex flex-wrap items-center gap-1.5">
+                                ${selectedHtml}
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 pt-0.5">
+                                ${poolHtml}
+                            </div>
+                        </div>
+                        <div>${feedbackHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('dailyPracticeArea').innerHTML = `
+                <div class="mb-5 bg-violet-50 p-3.5 sm:p-4 rounded-2xl border border-violet-200 flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="text-base sm:text-xl font-black text-violet-900">${lesson.title}</h3>
+                    ${isCompleted ? '<span class="bg-emerald-500 text-white font-black px-3 py-1 rounded-full text-xs">✅ ĐÃ NỘP BÀI</span>' : ''}
+                </div>
+
+                <div class="mb-7">
+                    <h4 class="inline-block bg-sky-500 text-white font-black px-3.5 py-1.5 rounded-xl text-xs sm:text-sm mb-3">
+                        PHẦN A: Dịch Việt ➔ Trung (${lesson.partA.length} câu)
+                    </h4>
+                    <div class="space-y-2.5 bg-slate-50/80 p-3 sm:p-4 rounded-2xl border border-slate-200">
+                        ${htmlPartA}
+                    </div>
+                </div>
+
+                <div class="mb-7">
+                    <h4 class="inline-block bg-emerald-500 text-white font-black px-3.5 py-1.5 rounded-xl text-xs sm:text-sm mb-3">
+                        PHẦN B: Dịch Trung ➔ Việt (${lesson.partB.length} câu)
+                    </h4>
+                    <div class="space-y-2.5 bg-slate-50/80 p-3 sm:p-4 rounded-2xl border border-slate-200">
+                        ${htmlPartB}
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="inline-block bg-violet-500 text-white font-black px-3.5 py-1.5 rounded-xl text-xs sm:text-sm mb-3">
+                        PHẦN C: Xếp từ thành câu (${lesson.partC.length} câu)
+                    </h4>
+                    <div class="grid md:grid-cols-2 gap-3 bg-slate-50/80 p-3 sm:p-4 rounded-2xl border border-slate-200">
+                        ${htmlPartC}
+                    </div>
+                </div>
+            `;
+
+            const completeBtn = document.getElementById('btnCompleteLesson');
+            if (isCompleted) {
+                completeBtn.innerText = "🌟 BÀI NÀY ĐÃ NỘP CHO MẸ";
+                completeBtn.className = "w-full sm:w-auto bg-emerald-500 text-white font-black text-sm sm:text-base px-8 py-4 rounded-2xl cursor-default shadow";
+            } else {
+                completeBtn.innerText = "🎉 NỘP BÀI & NHẬN SAO NGAY!";
+                completeBtn.className = "w-full sm:w-auto bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 hover:from-amber-500 hover:to-rose-500 text-white font-black text-base sm:text-lg px-8 py-4 rounded-2xl shadow-lg btn-pop";
+            }
+        }
+    </script>
+</body>
+</html>
