@@ -37,6 +37,32 @@
             50% { transform: translateY(-5px); }
         }
         .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+        /* Phiếu bài tập bằng ảnh */
+        .sh-box { position:absolute; border:2px solid #e11d48; background:rgba(244,63,94,.13); border-radius:4px; touch-action:none; cursor:move; }
+        .sh-box.sel { border-color:#2563eb; background:rgba(59,130,246,.16); z-index:5; }
+        .sh-num { position:absolute; left:-2px; top:-18px; background:#e11d48; color:#fff; font-size:10px; font-weight:900; padding:0 5px; border-radius:6px; pointer-events:none; }
+        .sh-box.sel .sh-num { background:#2563eb; }
+        .sh-del { position:absolute; right:-12px; top:-12px; width:24px; height:24px; border-radius:999px; background:#e11d48; color:#fff; font-size:12px; font-weight:900; display:none; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+        .sh-box.sel .sh-del { display:flex; }
+        .sh-handle { position:absolute; right:-9px; bottom:-9px; width:18px; height:18px; background:#2563eb; border:2px solid #fff; border-radius:5px; display:none; cursor:nwse-resize; }
+        .sh-box.sel .sh-handle { display:block; }
+        #shEditorLayer { touch-action: pan-x pan-y; }
+        .sh-input { position:absolute; border:2px solid #f43f5e; background:rgba(255,255,255,.9); border-radius:6px; color:#1d4ed8; font-weight:800; padding:0 4px; text-align:center; outline:none; resize:none; line-height:1.15; font-family:"Noto Sans SC","PingFang SC","Heiti SC",Nunito,sans-serif; }
+        textarea.sh-input { text-align:left; padding:4px 6px; }
+        .sh-input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(59,130,246,.35); background:#fff; z-index:3; }
+        .sh-input::placeholder { color:#fda4af; font-weight:700; }
+        .sh-input[readonly] { background:rgba(255,255,255,.85); }
+        .sh-input.ok { border-color:#16a34a; } .sh-input.no { border-color:#dc2626; }
+        .sh-markwrap { position:absolute; pointer-events:none; }
+        .sh-mark { position:absolute; right:-8px; top:-14px; font-weight:900; font-size:20px; text-shadow:0 0 3px #fff; }
+        .sh-mark.ok { color:#16a34a; } .sh-mark.no { color:#dc2626; }
+        .sh-ans { position:absolute; border:2px dashed #94a3b8; background:rgba(255,255,255,.9); border-radius:6px; color:#1d4ed8; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:visible; white-space:pre-wrap; font-family:"Noto Sans SC","PingFang SC","Heiti SC",Nunito,sans-serif; line-height:1.1; text-align:center; }
+        .sh-ans.ok { border:3px solid #16a34a; background:rgba(220,252,231,.9); }
+        .sh-ans.no { border:3px solid #dc2626; background:rgba(254,226,226,.9); }
+        .sh-ans-m { position:absolute; right:-8px; top:-15px; font-size:18px; font-weight:900; text-shadow:0 0 3px #fff,0 0 3px #fff; }
+        .sh-ans.ok .sh-ans-m { color:#16a34a; } .sh-ans.no .sh-ans-m { color:#dc2626; }
+        .rec-dot { width:10px; height:10px; border-radius:999px; background:#f43f5e; display:inline-block; animation: recp 1s infinite; }
+        @keyframes recp { 0%,100% { opacity:1 } 50% { opacity:.25 } }
     </style>
 </head>
 <body class="text-slate-700 pb-20">
@@ -73,6 +99,7 @@
                 <button type="button" id="parentToggleBtn" onclick="requestParentAccess()" class="bg-amber-300 hover:bg-amber-200 text-slate-900 font-black px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm btn-pop flex items-center gap-1.5 text-xs sm:text-sm">
                     <span id="parentBtnIcon">🔒</span>
                     <span id="parentBtnLabel">Mẹ Cài Đặt</span>
+                    <span id="shBadge" class="hidden bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">📥 0</span>
                 </button>
             </div>
         </div>
@@ -161,10 +188,12 @@
 
                         <!-- MỤC UPLOAD FILE ĐÍNH KÈM CHO BTVN -->
                         <div class="pt-2 border-t border-emerald-200">
-                            <label class="font-extrabold text-xs block mb-1 text-emerald-900">📎 Đính kèm file cho con (dưới 2.5MB/file):</label>
-                            <input type="file" id="hwFileUpload" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.mp3,.m4a,.txt" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer"/>
+                            <label class="font-extrabold text-xs block mb-1 text-emerald-900">📎 Đính kèm ảnh / file nghe / tài liệu cho con:</label>
+                            <input type="file" id="hwFileUpload" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.gif,.mp3,.m4a,.wav,.aac,.ogg,.txt,image/*,audio/*" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer"/>
                             <div id="hwFileUploadStatus" class="text-[11px] font-bold text-emerald-700 mt-1"></div>
                             <div id="parentHwFilesList" class="space-y-1.5 mt-1.5 max-h-28 overflow-y-auto pr-1"></div>
+                            <div class="text-[10px] font-bold text-emerald-800 mt-1.5">Ảnh sẽ hiện ngay cho con xem, file nghe (mp3, m4a) có nút phát. File nghe tối đa 8MB.</div>
+                            <div id="hwRecordBox" class="mt-1.5"></div>
                         </div>
                     </div>
                     <button type="button" id="btnSaveHomework" onclick="saveHomework()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl mt-4 shadow text-sm btn-pop">
@@ -211,6 +240,61 @@
                         🔄 Nạp lại 10 bài mặc định mới nhất
                     </button>
                 </div>
+            </div>
+
+            <!-- 4. PHIẾU BÀI TẬP BẰNG ẢNH (MẸ GIAO - CON ĐIỀN - MẸ CHẤM) -->
+            <div class="mt-4 bg-rose-50 p-4 rounded-2xl border border-rose-200">
+                <h3 class="font-extrabold text-rose-800 flex items-center gap-2 mb-1"><span>📝</span> 4. Phiếu Bài Tập Bằng Ảnh (con điền ô trống & nộp lại)</h3>
+                <p class="text-[11px] font-bold text-rose-700 mb-3">Mẹ chụp/tải ảnh phiếu, hệ thống tự tìm ô trống. Mẹ kiểm tra lại rồi giao, con điền trên máy của con và nộp, mẹ chấm và tải bài về.</p>
+                <div class="space-y-4">
+                    <div class="space-y-2.5">
+                        <div id="shStep1" class="bg-white p-3 rounded-xl border border-rose-200">
+                            <label class="font-extrabold text-xs block mb-1 text-rose-900">Bước 1: Chọn hoặc chụp ảnh phiếu bài tập</label>
+                            <input type="file" id="shImageInput" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-rose-500 file:text-white hover:file:bg-rose-600 cursor-pointer"/>
+                        </div>
+                        <div id="shDetectStatus" class="text-xs font-bold text-rose-800"></div>
+                        <div id="shEditorArea" class="hidden space-y-2.5">
+                            <div class="bg-white p-3 rounded-xl border border-rose-200 text-[11px] font-bold text-slate-600 leading-relaxed">
+                                <div class="font-extrabold text-xs text-rose-900 mb-1">Bước 2: Kiểm tra ô trống (<span id="shBoxCount">0 ô</span>)</div>
+                                • Chạm vào chỗ trống trên ảnh để <b>thêm ô</b> (trên máy tính có thể kéo chuột để vẽ ô).<br>
+                                • Chạm vào ô để chọn, kéo ô để <b>di chuyển</b>, kéo nút vuông xanh ở góc để <b>đổi cỡ</b>, bấm ✖ đỏ để <b>xóa ô</b>.
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <span class="font-black text-slate-500">🔍 Cỡ ảnh:</span>
+                                    <button type="button" data-ezoom="1" onclick="shSetEditorZoom(1)">100%</button>
+                                    <button type="button" data-ezoom="1.5" onclick="shSetEditorZoom(1.5)">150%</button>
+                                    <button type="button" data-ezoom="2" onclick="shSetEditorZoom(2)">200%</button>
+                                    <button type="button" id="shRedetectBtn" onclick="shRedetect()" class="ml-auto bg-violet-100 hover:bg-violet-200 text-violet-800 px-2.5 py-1 rounded-lg font-black">🔁 Tự tìm lại</button>
+                                    <button type="button" onclick="shClearBoxes()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-black">🗑️ Xóa hết ô</button>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-h-[75vh] rounded-xl border-2 border-rose-200 bg-white">
+                                <div id="shEditorWrap" class="relative" style="width:100%">
+                                    <img id="shEditorImg" class="w-full block select-none pointer-events-none" draggable="false" alt="Ảnh phiếu">
+                                    <div id="shEditorLayer" class="absolute inset-0"></div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-rose-200 space-y-2">
+                                <div class="font-extrabold text-xs text-rose-900">Bước 3: Thông tin phiếu</div>
+                                <input type="text" id="shTitle" placeholder="Tên phiếu, ví dụ: Bài 5 - Nhìn tranh nói" class="w-full p-2.5 rounded-xl border border-rose-300 text-xs sm:text-sm font-bold">
+                                <label class="flex items-center gap-2 text-xs font-bold text-slate-700"><input type="checkbox" id="shNeedAudio" class="w-4 h-4 accent-rose-500"> 🎙️ Phiếu này yêu cầu con thu âm (đọc / nói bài)</label>
+                                <div id="shListenRow" class="pt-2 border-t border-rose-100 space-y-1.5">
+                                    <div class="text-[11px] font-extrabold text-sky-800">🎧 File nghe kèm phiếu (không bắt buộc): tải file mp3/m4a hoặc mẹ thu âm</div>
+                                    <input type="file" id="shListenInput" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-sky-500 file:text-white cursor-pointer"/>
+                                    <div id="shListenRecBox"></div>
+                                </div>
+                                <div class="flex gap-2 pt-1">
+                                    <button type="button" id="shPublishBtn" onclick="shPublish()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-black py-2.5 rounded-xl text-sm shadow btn-pop">📤 Giao phiếu cho con</button>
+                                    <button type="button" onclick="shResetEditor()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 rounded-xl text-xs">Hủy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-xs text-rose-900 mb-1.5">📋 Phiếu đã giao & bài con nộp</div>
+                        <div id="shParentList" class="grid sm:grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+                <div id="shReviewArea" class="hidden mt-4"></div>
             </div>
         </section>
 
@@ -272,6 +356,19 @@
                 </div>
             </div>
         </div>
+
+        <!-- PHIẾU BÀI TẬP CỦA CON (ĐIỀN Ô TRỐNG & NỘP) -->
+        <section id="sheetSection" class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-rose-200 shadow-sm">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-12 h-12 bg-rose-100 rounded-2xl flex items-center justify-center text-2xl shrink-0">📝</div>
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-rose-900">Phiếu Bài Tập Của Con</h2>
+                    <p class="text-xs font-bold text-slate-400">Mở phiếu, điền vào các ô đỏ, xong bấm "Nộp bài cho mẹ"!</p>
+                </div>
+            </div>
+            <div id="shChildList" class="grid sm:grid-cols-2 gap-2"></div>
+            <div id="shChildWork" class="hidden mt-4"></div>
+        </section>
 
         <!-- KHU VỰC KHO BÁU PHẦN THƯỞNG TUẦN -->
         <section class="bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 rounded-3xl p-4 sm:p-6 border-2 border-amber-300 cute-card-amber">
@@ -632,8 +729,11 @@
             statusEl.innerText = "⏳ Đang đọc file...";
 
             for (const file of files) {
-                if (file.size > 3 * 1024 * 1024) {
-                    alert(`⚠️ File "${file.name}" nặng (${formatFileSize(file.size)}). Mẹ vui lòng chọn file dưới 2.5MB để đồng bộ qua mạng nhanh và không bị lỗi nhé!`);
+                const isAudioFile = (file.type || '').startsWith('audio/') || /\.(mp3|m4a|wav|aac|ogg|webm)$/i.test(file.name);
+                const isImageFile = (file.type || '').startsWith('image/');
+                const limitMB = isAudioFile ? 8 : (isImageFile ? 15 : 3);
+                if (file.size > limitMB * 1024 * 1024) {
+                    alert(`⚠️ File "${file.name}" nặng (${formatFileSize(file.size)}). Mẹ vui lòng chọn file dưới ${limitMB}MB để đồng bộ qua mạng nhanh và không bị lỗi nhé!`);
                     continue;
                 }
                 try {
@@ -642,8 +742,8 @@
                     pendingHwFiles.push({
                         id: fileId,
                         name: file.name,
-                        type: file.type || 'application/octet-stream',
-                        size: formatFileSize(file.size),
+                        type: (file.type || '').startsWith('image/') ? 'image/jpeg' : (file.type || 'application/octet-stream'),
+                        size: formatFileSize((file.type || '').startsWith('image/') ? Math.round(dataUrl.length * 0.75) : file.size),
                         dataUrl: dataUrl,
                         isNew: true
                     });
@@ -956,6 +1056,7 @@
             renderParentPendingFiles();
 
             renderAll();
+            if (typeof shRenderParentList === 'function') { shRenderParentList(); shPoll(); }
         }
 
         function lockParentMode() {
@@ -1463,22 +1564,8 @@
                 `).join('');
             }
 
-            // Hiển thị các file đính kèm trong BTVN để con tải xuống
-            const filesDisplay = document.getElementById('homeworkFilesDisplay');
-            const hwFilesMeta = appData.homework.filesMeta || [];
-            if (hwFilesMeta.length > 0) {
-                filesDisplay.innerHTML = hwFilesMeta.map((f, idx) => `
-                    <button type="button" id="btnDownloadFile_${idx}" onclick="downloadHwFile(${idx})" class="w-full text-left bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-300 font-extrabold py-2.5 px-3.5 rounded-2xl shadow-sm btn-pop flex items-center justify-between gap-2 text-xs sm:text-sm">
-                        <span class="truncate flex items-center gap-2">
-                            <span class="text-base">${getFileIcon(f.name)}</span>
-                            <span class="truncate">${f.name}</span>
-                        </span>
-                        <span class="bg-amber-400 text-slate-900 px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0">⬇️ Tải về</span>
-                    </button>
-                `).join('');
-            } else {
-                filesDisplay.innerHTML = '';
-            }
+            // Hiển thị file đính kèm BTVN: ảnh hiện trực tiếp, file nghe có nút phát
+            renderHwAttachments(appData.homework.filesMeta || []);
 
             // Hiển thị các link bài tập online
             const linksDisplay = document.getElementById('homeworkLinksDisplay');
@@ -1727,6 +1814,1333 @@
                 completeBtn.className = "w-full sm:w-auto bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 hover:from-amber-500 hover:to-rose-500 text-white font-black text-base sm:text-lg px-8 py-4 rounded-2xl shadow-lg btn-pop";
             }
         }
+    </script>
+    <!-- XEM ẢNH PHÓNG TO -->
+    <div id="imgLightbox" class="hidden fixed inset-0 bg-slate-900/90 z-50 overflow-auto p-2" onclick="closeLightbox(event)">
+        <button type="button" class="fixed top-3 right-3 bg-white text-slate-900 font-black px-3 py-2 rounded-xl text-sm z-10">✖ Đóng</button>
+        <img id="lightboxImg" class="max-w-none mx-auto rounded-lg bg-white cursor-zoom-in" style="width:100%" alt="">
+        <div class="text-center text-white/70 text-xs font-bold mt-2">Chạm vào ảnh để phóng to / thu nhỏ</div>
+    </div>
+    <script>
+// ===== BỘ TỰ NHẬN DIỆN Ô TRỐNG TRÊN ẢNH PHIẾU BÀI TẬP =====
+// Nhận diện: khung/ô vuông/ô bảng còn trống, gạch chân ____, dấu chấm "……" / "......", ngoặc (   )
+const BlankDetector = (() => {
+    function grayOf(canvas) {
+        const w = canvas.width, h = canvas.height;
+        const d = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+        const g = new Uint8Array(w * h);
+        for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
+        return g;
+    }
+
+    function integral(src, w, h) {
+        const W1 = w + 1, I = new Float64Array(W1 * (h + 1));
+        for (let y = 0; y < h; y++) {
+            let row = 0;
+            for (let x = 0; x < w; x++) {
+                row += src[y * w + x];
+                I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row;
+            }
+        }
+        return I;
+    }
+    function rectSum(I, w, x1, y1, x2, y2) { // inclusive coords
+        const W1 = w + 1;
+        return I[(y2 + 1) * W1 + x2 + 1] - I[y1 * W1 + x2 + 1] - I[(y2 + 1) * W1 + x1] + I[y1 * W1 + x1];
+    }
+
+    function binarize(g, w, h) {
+        const I = integral(g, w, h);
+        const r = Math.max(8, Math.round(Math.min(w, h) / 45));
+        const C = 14;
+        const bin = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+            const y1 = Math.max(0, y - r), y2 = Math.min(h - 1, y + r);
+            for (let x = 0; x < w; x++) {
+                const x1 = Math.max(0, x - r), x2 = Math.min(w - 1, x + r);
+                const mean = rectSum(I, w, x1, y1, x2, y2) / ((x2 - x1 + 1) * (y2 - y1 + 1));
+                const v = g[y * w + x];
+                if (v < mean - C && v < 215) bin[y * w + x] = 1;
+            }
+        }
+        return bin;
+    }
+
+    // Gán nhãn thành phần liên thông (8 hướng)
+    function components(bin, w, h) {
+        const lab = new Int32Array(w * h);
+        const parent = [0];
+        const find = (a) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+        const unite = (a, b) => { a = find(a); b = find(b); if (a !== b) { if (a < b) parent[b] = a; else parent[a] = b; } };
+        let next = 1;
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const i = y * w + x;
+                if (!bin[i]) continue;
+                let l = 0;
+                const nb = [];
+                if (x > 0 && lab[i - 1]) nb.push(lab[i - 1]);
+                if (y > 0) {
+                    if (lab[i - w]) nb.push(lab[i - w]);
+                    if (x > 0 && lab[i - w - 1]) nb.push(lab[i - w - 1]);
+                    if (x < w - 1 && lab[i - w + 1]) nb.push(lab[i - w + 1]);
+                }
+                if (nb.length === 0) { l = next++; parent.push(l); }
+                else { l = nb[0]; for (let k = 1; k < nb.length; k++) unite(l, nb[k]); }
+                lab[i] = l;
+            }
+        }
+        const map = new Map();
+        const comps = [];
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const i = y * w + x;
+                if (!lab[i]) continue;
+                const root = find(lab[i]);
+                let c = map.get(root);
+                if (c === undefined) { c = comps.length; map.set(root, c); comps.push({ x1: x, y1: y, x2: x, y2: y, n: 0 }); }
+                const o = comps[c];
+                if (x < o.x1) o.x1 = x; if (x > o.x2) o.x2 = x;
+                if (y < o.y1) o.y1 = y; if (y > o.y2) o.y2 = y;
+                o.n++;
+            }
+        }
+        comps.forEach(c => { c.w = c.x2 - c.x1 + 1; c.h = c.y2 - c.y1 + 1; c.cx = (c.x1 + c.x2) / 2; c.cy = (c.y1 + c.y2) / 2; });
+        return comps;
+    }
+
+    function dilate(bin, w, h, rx, ry) {
+        const tmp = new Uint8Array(w * h), out = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+            let last = -1e9;
+            for (let x = 0; x < w; x++) { if (bin[y * w + x]) last = x; if (x - last <= rx) tmp[y * w + x] = 1; }
+            last = 1e9;
+            for (let x = w - 1; x >= 0; x--) { if (bin[y * w + x]) last = x; if (last - x <= rx) tmp[y * w + x] = 1; }
+        }
+        for (let x = 0; x < w; x++) {
+            let last = -1e9;
+            for (let y = 0; y < h; y++) { if (tmp[y * w + x]) last = y; if (y - last <= ry) out[y * w + x] = 1; }
+            last = 1e9;
+            for (let y = h - 1; y >= 0; y--) { if (tmp[y * w + x]) last = y; if (last - y <= ry) out[y * w + x] = 1; }
+        }
+        return out;
+    }
+
+    function estimateTextHeight(bin, w, h) {
+        const comps = components(dilate(bin, w, h, 3, 1), w, h);
+        const hs = comps.filter(c => c.h >= 8 && c.h < h * 0.1 && c.w >= c.h * 0.6 && c.n >= 30).map(c => c.h).sort((a, b) => a - b);
+        if (hs.length < 5) return Math.max(14, Math.round(w * 0.025));
+        return Math.max(10, hs[Math.floor(hs.length / 2)]);
+    }
+
+    // Đoạn thẳng ngang/dọc từ các dải pixel tối liên tiếp
+    function segments(bin, w, h, minRun, maxThick, vertical) {
+        const L = vertical ? w : h, M = vertical ? h : w;
+        const at = vertical ? (a, b) => bin[b * w + a] : (a, b) => bin[a * w + b];
+        let active = [];
+        const done = [];
+        for (let a = 0; a < L; a++) {
+            const runs = [];
+            let s = -1;
+            for (let b = 0; b <= M; b++) {
+                const v = b < M ? at(a, b) : 0;
+                if (v && s < 0) s = b;
+                else if (!v && s >= 0) { if (b - s >= minRun) runs.push([s, b - 1]); s = -1; }
+            }
+            const nextActive = [];
+            for (const [s1, s2] of runs) {
+                let seg = null;
+                for (const sg of active) {
+                    const ov = Math.min(sg.b2, s2) - Math.max(sg.b1, s1);
+                    if (ov >= 0.5 * Math.min(sg.b2 - sg.b1, s2 - s1)) { seg = sg; break; }
+                }
+                if (seg) { seg.b1 = Math.min(seg.b1, s1); seg.b2 = Math.max(seg.b2, s2); seg.a2 = a; if (!nextActive.includes(seg)) nextActive.push(seg); }
+                else nextActive.push({ a1: a, a2: a, b1: s1, b2: s2 });
+            }
+            for (const sg of active) if (!nextActive.includes(sg)) done.push(sg);
+            active = nextActive;
+        }
+        done.push(...active);
+        return done.filter(sg => sg.a2 - sg.a1 + 1 <= maxThick).map(sg => vertical
+            ? { x1: sg.a1, x2: sg.a2, y1: sg.b1, y2: sg.b2, len: sg.b2 - sg.b1 + 1 }
+            : { y1: sg.a1, y2: sg.a2, x1: sg.b1, x2: sg.b2, len: sg.b2 - sg.b1 + 1 });
+    }
+
+    function deskewAngle(canvas) {
+        const s = Math.min(1, 800 / Math.max(canvas.width, canvas.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(canvas.width * s); c.height = Math.round(canvas.height * s);
+        c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+        const w = c.width, h = c.height;
+        const bin = binarize(grayOf(c), w, h);
+        const pts = [];
+        for (let i = 0; i < bin.length; i++) if (bin[i]) pts.push(i);
+        const step = Math.max(1, Math.floor(pts.length / 60000));
+        const score = (deg) => {
+            const a = deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+            const off = w + 10, hist = new Float64Array(h + 2 * off);
+            for (let k = 0; k < pts.length; k += step) {
+                const i = pts[k], x = i % w, y = (i - x) / w;
+                const yy = Math.round(y * ca - x * sa) + off;
+                if (yy >= 0 && yy < hist.length) hist[yy]++;
+            }
+            let sc = 0; for (const v of hist) sc += v * v; return sc;
+        };
+        const s0 = score(0);
+        let best = 0, bestS = s0;
+        for (let d = -5; d <= 5.001; d += 0.25) { const sc = score(d); if (sc > bestS) { bestS = sc; best = d; } }
+        for (let d = best - 0.2; d <= best + 0.2001; d += 0.05) { const sc = score(d); if (sc > bestS) { bestS = sc; best = d; } }
+        if (Math.abs(best) < 0.3 || bestS < s0 * 1.04) return 0;
+        return best;
+    }
+
+    function rotateCanvas(canvas, deg) {
+        const a = -deg * Math.PI / 180;
+        const w = canvas.width, h = canvas.height;
+        const nw = Math.round(w * Math.abs(Math.cos(a)) + h * Math.abs(Math.sin(a)));
+        const nh = Math.round(w * Math.abs(Math.sin(a)) + h * Math.abs(Math.cos(a)));
+        const c = document.createElement('canvas');
+        c.width = nw; c.height = nh;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, nw, nh);
+        ctx.translate(nw / 2, nh / 2); ctx.rotate(a); ctx.drawImage(canvas, -w / 2, -h / 2);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        return c;
+    }
+
+    function detect(canvas) {
+        const w = canvas.width, h = canvas.height;
+        const g = grayOf(canvas);
+        const bin = binarize(g, w, h);
+        const Ib = integral(bin, w, h), Ig = integral(g, w, h);
+        const T = estimateTextHeight(bin, w, h);
+        const comps = components(bin, w, h);
+
+        const clampBox = (x1, y1, x2, y2) => [Math.max(0, Math.round(x1)), Math.max(0, Math.round(y1)), Math.min(w - 1, Math.round(x2)), Math.min(h - 1, Math.round(y2))];
+        const density = (x1, y1, x2, y2) => { [x1, y1, x2, y2] = clampBox(x1, y1, x2, y2); if (x2 < x1 || y2 < y1) return 1; return rectSum(Ib, w, x1, y1, x2, y2) / ((x2 - x1 + 1) * (y2 - y1 + 1)); };
+        const meanGray = (x1, y1, x2, y2) => { [x1, y1, x2, y2] = clampBox(x1, y1, x2, y2); if (x2 < x1 || y2 < y1) return 0; return rectSum(Ig, w, x1, y1, x2, y2) / ((x2 - x1 + 1) * (y2 - y1 + 1)); };
+        const blobsIn = (x1, y1, x2, y2) => comps.filter(c => c.cx > x1 && c.cx < x2 && c.cy > y1 && c.cy < y2 && c.h >= 0.25 * T && c.x1 >= x1 - 2 && c.x2 <= x2 + 2).length;
+        const isEmpty = (x1, y1, x2, y2, maxDens, maxBlobs) => density(x1, y1, x2, y2) <= maxDens && meanGray(x1, y1, x2, y2) >= 170 && blobsIn(x1, y1, x2, y2) <= maxBlobs;
+
+        const cands = [];
+        const maxThick = Math.max(10, Math.round(T * 0.45));
+        const H = segments(bin, w, h, Math.max(Math.round(2.2 * T), Math.round(w * 0.03)), maxThick, false);
+        const V = segments(bin, w, h, Math.max(Math.round(0.8 * T), 12), maxThick, true);
+        const usedH = new Set();
+
+        // 1) Khung, ô vuông, ô bảng còn trống
+        const Hs = [...H].sort((a, b) => a.y1 - b.y1);
+        for (const t of Hs) {
+            let best = null, bestGap = Infinity;
+            for (const b of Hs) {
+                if (b === t) continue;
+                const gap = b.y1 - t.y2;
+                if (gap < 0.7 * T || gap > 12 * T) continue;
+                const ov = Math.min(t.x2, b.x2) - Math.max(t.x1, b.x1);
+                if (ov < 0.6 * Math.min(t.len, b.len)) continue;
+                if (gap < bestGap) { bestGap = gap; best = b; }
+            }
+            if (!best) continue;
+            const b = best, gap = bestGap;
+            const ox1 = Math.max(t.x1, b.x1), ox2 = Math.min(t.x2, b.x2);
+            const xtol = Math.max(10, T * 0.8), ytol = Math.max(8, gap * 0.3);
+            const vs = V.filter(v => v.x2 >= ox1 - xtol && v.x1 <= ox2 + xtol && v.y1 <= t.y2 + ytol && v.y2 >= b.y1 - ytol && (Math.min(v.y2, b.y1) - Math.max(v.y1, t.y2)) >= 0.6 * gap)
+                .sort((p, q) => p.x1 - q.x1);
+            const xs = [];
+            for (const v of vs) { const last = xs[xs.length - 1]; if (last && v.x1 - last.x2 <= 6) last.x2 = Math.max(last.x2, v.x2); else xs.push({ x1: v.x1, x2: v.x2 }); }
+            if (xs.length < 2) continue;
+            let any = false;
+            for (let i = 0; i + 1 < xs.length; i++) {
+                const cx1 = xs[i].x2 + 1, cx2 = xs[i + 1].x1 - 1, cy1 = t.y2 + 1, cy2 = b.y1 - 1;
+                if (cx2 - cx1 < 0.8 * T) continue;
+                if ((cx2 - cx1) * (cy2 - cy1) > 0.35 * w * h) continue;
+                const pad = Math.max(4, Math.round(T * 0.15));
+                if (isEmpty(cx1 + pad, cy1 + pad, cx2 - pad, cy2 - pad, 0.025, 2)) {
+                    cands.push({ x1: cx1 + 2, y1: cy1 + 2, x2: cx2 - 2, y2: cy2 - 2, p: 3, kind: 'khung' });
+                    any = true;
+                }
+            }
+            usedH.add(t); usedH.add(b);
+            void any;
+        }
+
+        // 2) Gạch chân ____ (bỏ các cạnh khung có đường dọc nối ở 2 đầu)
+        const isFrameEdge = (s) => {
+            const xtol = Math.max(10, T * 0.8), ytol = Math.max(8, T * 0.8);
+            return V.some(v => v.len >= 1.5 * T && (Math.abs(v.x1 - s.x1) <= xtol || Math.abs(v.x2 - s.x2) <= xtol) && v.y1 <= s.y2 + ytol && v.y2 >= s.y1 - ytol);
+        };
+        for (const s of H) {
+            if (usedH.has(s) || isFrameEdge(s)) continue;
+            if (s.len > 0.92 * w) continue;
+            const by1 = s.y1 - 1.3 * T, by2 = s.y1 - 3;
+            if (meanGray(s.x1, s.y1 - 8, s.x2, s.y1 - 3) < 150 || meanGray(s.x1, s.y2 + 3, s.x2, s.y2 + 8) < 150) continue;
+            if (isEmpty(s.x1 + 3, by1, s.x2 - 3, by2, 0.02, 1)) {
+                cands.push({ x1: s.x1, y1: by1, x2: s.x2, y2: s.y2 + 2, p: 1, kind: 'gach' });
+            }
+        }
+
+        // 3) Dấu chấm/gạch đứt "……" "......" "- - - -"
+        const dots = comps.filter(c => c.h <= 0.35 * T && c.w <= 1.2 * T && c.w >= 2 && c.h >= 2 && c.n >= 3 && c.n / (c.w * c.h) >= 0.45).sort((a, b) => a.x1 - b.x1);
+        const usedDot = new Set();
+        for (let i = 0; i < dots.length; i++) {
+            if (usedDot.has(i)) continue;
+            const chain = [dots[i]]; const idx = [i];
+            let last = dots[i];
+            for (let j = i + 1; j < dots.length; j++) {
+                const d = dots[j];
+                if (d.x1 - last.x2 > 0.8 * T) { if (d.x1 - last.x2 > 3 * T) break; continue; }
+                if (Math.abs(d.cy - last.cy) > 0.2 * T || d.x1 <= last.x1) continue;
+                if (Math.max(d.h, last.h) > 2.2 * Math.min(d.h, last.h) + 2) continue;
+                chain.push(d); idx.push(j); last = d;
+            }
+            const span = last.x2 - chain[0].x1;
+            if (chain.length >= 5 || (chain.length >= 4 && span >= 2 * T)) {
+                if (span < 1.2 * T) continue;
+                const ws = chain.map(c => c.w), hs2 = chain.map(c => c.h);
+                if (Math.max(...ws) > 2.2 * Math.min(...ws) + 1 || Math.max(...hs2) > 2.2 * Math.min(...hs2) + 1) continue;
+                const gaps = chain.slice(1).map((c, k) => c.x1 - chain[k].x2).sort((a, b) => a - b);
+                const gm = gaps[Math.floor(gaps.length / 2)];
+                if (gaps[gaps.length - 1] > 2 * gm + 3 || gaps[0] < 0.4 * gm - 1) continue;
+                if (chain.some(c => c.h > 0.2 * T && (c.w / c.h < 0.5 || c.w / c.h > 2.2))) continue;
+                if (meanGray(chain[0].x1 - 3, Math.min(...chain.map(c => c.y1)) - 3, last.x2 + 3, Math.max(...chain.map(c => c.y2)) + 3) < 170) continue;
+                {
+                    const ccy = chain.reduce((a, c) => a + c.cy, 0) / chain.length;
+                    const bx1 = chain[0].x1 - 2, bx2 = last.x2 + 2, by1 = ccy - 0.5 * T, by2 = ccy + 0.5 * T;
+                    const inkTotal = density(bx1, by1, bx2, by2) * (bx2 - bx1 + 1) * (by2 - by1 + 1);
+                    const inkDots = chain.reduce((a, c) => a + c.n, 0);
+                    if (inkTotal > 1.5 * inkDots + 0.02 * (bx2 - bx1 + 1) * (by2 - by1 + 1)) continue;
+                }
+                idx.forEach(k => usedDot.add(k));
+                const cy = chain.reduce((a, c) => a + c.cy, 0) / chain.length;
+                const nbs = comps.filter(c => c.h >= 0.6 * T && c.h <= 2 * T && Math.abs(c.cy - cy) <= T && c.x2 >= chain[0].x1 - 1.5 * T && c.x1 <= last.x2 + 1.5 * T && !chain.includes(c));
+                if (!nbs.length && chain.length < 8) continue;
+                let y1, y2;
+                if (nbs.length) { y1 = Math.min(...nbs.map(c => c.y1)); y2 = Math.max(...nbs.map(c => c.y2)); }
+                else { y1 = cy - 1.2 * T; y2 = cy + 0.25 * T; }
+                let x1 = chain[0].x1 - 2, x2 = last.x2 + 2;
+                if (x2 - x1 < 1.5 * T) { const m = (x1 + x2) / 2; x1 = m - 0.75 * T; x2 = m + 0.75 * T; }
+                cands.push({ x1, y1: y1 - 2, x2, y2: y2 + 2, p: 2, kind: 'cham' });
+            }
+        }
+
+        // 4) Ngoặc (     )
+        const parenLike = (c) => c.h >= 0.7 * T && c.h <= 2.2 * T && c.w <= 0.45 * c.h && c.w >= 2 && c.n / (c.w * c.h) <= 0.5;
+        for (const a of comps) {
+            if (!parenLike(a)) continue;
+            let near = null, nd = Infinity;
+            for (const c of comps) {
+                if (c === a || c.x1 <= a.x2) continue;
+                const ov = Math.min(a.y2, c.y2) - Math.max(a.y1, c.y1);
+                if (ov < 0.5 * Math.min(a.h, c.h)) continue;
+                const d = c.x1 - a.x2;
+                if (d < nd) { nd = d; near = c; }
+            }
+            if (!near || !parenLike(near)) continue;
+            if (nd < 1.5 * T || nd > 15 * T) continue;
+            const r = Math.max(a.h, near.h) / Math.min(a.h, near.h);
+            if (r > 1.4) continue;
+            const y1 = Math.min(a.y1, near.y1), y2 = Math.max(a.y2, near.y2);
+            if (!isEmpty(a.x2 + 3, y1, near.x1 - 3, y2, 0.02, 0)) continue;
+            cands.push({ x1: a.x2 + 2, y1, x2: near.x1 - 2, y2, p: 2, kind: 'ngoac' });
+        }
+
+        // Lọc trùng & ô quá nhỏ
+        const area = (b) => Math.max(0, b.x2 - b.x1) * Math.max(0, b.y2 - b.y1);
+        const inter = (a, b) => Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)) * Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+        const out = [];
+        cands.filter(b => (b.x2 - b.x1) >= 0.8 * T && (b.y2 - b.y1) >= 0.5 * T)
+            .sort((a, b) => b.p - a.p || area(b) - area(a))
+            .forEach(b => {
+                if (out.some(o => inter(o, b) > 0.5 * Math.min(area(o), area(b)))) return;
+                out.push(b);
+            });
+        out.sort((a, b) => (Math.abs(a.y1 - b.y1) < T * 0.8 ? a.x1 - b.x1 : a.y1 - b.y1));
+        return {
+            textHeight: T,
+            boxes: out.slice(0, 200).map(b => {
+                const [x1, y1, x2, y2] = clampBox(b.x1, b.y1, b.x2, b.y2);
+                return { x: x1 / w, y: y1 / h, w: (x2 - x1) / w, h: (y2 - y1) / h, kind: b.kind };
+            })
+        };
+    }
+
+    // Đọc ảnh -> thu nhỏ -> chỉnh nghiêng -> nhận diện
+    async function prepare(file, maxSide = 1600) {
+        const url = URL.createObjectURL(file);
+        try {
+            const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Không đọc được ảnh (thử chụp lại hoặc lưu sang JPG/PNG)')); im.src = url; });
+            const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+            let c = document.createElement('canvas');
+            c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            const angle = deskewAngle(c);
+            if (angle) c = rotateCanvas(c, angle);
+            const res = detect(c);
+            return { canvas: c, angle, ...res };
+        } finally { URL.revokeObjectURL(url); }
+    }
+
+    return { prepare, detect, deskewAngle, rotateCanvas };
+})();
+
+// ===================================================================
+// PHIẾU BÀI TẬP BẰNG ẢNH + FILE NGHE + THU ÂM (bổ sung 12/2026)
+// Dữ liệu Firebase tách riêng, không ghi đè dữ liệu chính:
+//   chinese_hw_sheets/{id}       : phiếu mẹ giao (ảnh, các ô trống)
+//   chinese_hw_submissions/{id}  : bài con làm (đáp án, ghi âm, điểm mẹ chấm)
+//   chinese_grade4_files/{id}    : nội dung file (ảnh, âm thanh)
+// ===================================================================
+
+// ---------- TIỆN ÍCH CHUNG ----------
+function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function newId(prefix) { return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
+function fbPath(path) { return `${firebaseDbUrl}/${path}.json`; }
+async function fbGet(path) {
+    const r = await fetch(fbPath(path) + `?t=${Date.now()}`);
+    if (!r.ok) throw new Error('Lỗi tải dữ liệu');
+    return r.json();
+}
+async function fbWrite(method, path, data) {
+    const r = await fetch(fbPath(path), { method, headers: { 'Content-Type': 'application/json' }, body: data === undefined ? undefined : JSON.stringify(data) });
+    if (!r.ok) throw new Error('Lỗi lưu dữ liệu lên mây');
+    return true;
+}
+const fileCache = new Map();
+async function loadFileData(id) {
+    if (!id) return null;
+    if (fileCache.has(id)) return fileCache.get(id);
+    let dataUrl = null;
+    try { dataUrl = sessionStorage.getItem(`hw_file_cache_${id}`); } catch (e) {}
+    if (!dataUrl && firebaseDbUrl) {
+        const d = await fbGet(`chinese_grade4_files/${id}`);
+        dataUrl = d && d.dataUrl;
+        if (dataUrl) { try { sessionStorage.setItem(`hw_file_cache_${id}`, dataUrl); } catch (e) {} }
+    }
+    if (dataUrl) fileCache.set(id, dataUrl);
+    return dataUrl;
+}
+async function uploadFileData(id, name, type, dataUrl) {
+    if (!firebaseDbUrl) throw new Error('Chưa kết nối đám mây (Firebase)');
+    await fbWrite('PUT', `chinese_grade4_files/${id}`, { name, type, dataUrl });
+    fileCache.set(id, dataUrl);
+}
+function blobToDataUrl(blob) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+}
+function extForMime(mime) {
+    mime = String(mime || '');
+    if (mime.includes('mp4') || mime.includes('m4a') || mime.includes('aac')) return 'm4a';
+    if (mime.includes('mpeg') || mime.includes('mp3')) return 'mp3';
+    if (mime.includes('ogg')) return 'ogg';
+    if (mime.includes('wav')) return 'wav';
+    if (mime.includes('webm')) return 'webm';
+    if (mime.includes('png')) return 'png';
+    if (mime.includes('jpeg') || mime.includes('jpg')) return 'jpg';
+    return 'bin';
+}
+function downloadDataUrl(dataUrl, filename) {
+    const blob = dataUrlToBlob(dataUrl);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+function dataUrlToObjectUrl(dataUrl) { return URL.createObjectURL(dataUrlToBlob(dataUrl)); }
+function isAudioMeta(f) { return String(f.type || '').startsWith('audio/') || /\.(mp3|m4a|wav|aac|ogg|webm)$/i.test(f.name || ''); }
+function isImageMeta(f) { return String(f.type || '').startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(f.name || ''); }
+function fmtTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
+}
+function safeFileName(s) { return String(s || 'bai').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) || 'bai'; }
+
+// ---------- XEM ẢNH PHÓNG TO ----------
+function openLightbox(src) {
+    const box = document.getElementById('imgLightbox');
+    const img = document.getElementById('lightboxImg');
+    img.src = src; img.style.width = '100%';
+    box.classList.remove('hidden');
+}
+function closeLightbox(e) {
+    if (e && e.target && e.target.id === 'lightboxImg') {
+        const img = e.target;
+        img.style.width = img.style.width === '200%' ? '100%' : '200%';
+        return;
+    }
+    document.getElementById('imgLightbox').classList.add('hidden');
+}
+
+// ---------- MÁY THU ÂM NHỎ (dùng cho mẹ và con) ----------
+function pickRecorderMime() {
+    if (!window.MediaRecorder) return null;
+    const list = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+    for (const m of list) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
+    return '';
+}
+class MiniRecorder {
+    constructor(el, opts = {}) {
+        this.el = el; this.opts = Object.assign({ maxSec: 300, startLabel: '🎙️ Bắt đầu thu âm', confirmLabel: null, onChange: null, onConfirm: null }, opts);
+        this.blob = null; this.url = null; this.mime = ''; this.state = 'idle'; this.sec = 0;
+        this.render();
+    }
+    render() {
+        const o = this.opts;
+        let html = '';
+        if (this.state === 'idle') {
+            html = `<button type="button" data-act="start" class="bg-rose-500 hover:bg-rose-600 text-white font-black px-4 py-2.5 rounded-2xl shadow btn-pop text-xs sm:text-sm">${o.startLabel}</button>`;
+        } else if (this.state === 'rec') {
+            const m = Math.floor(this.sec / 60), s = String(this.sec % 60).padStart(2, '0');
+            html = `<button type="button" data-act="stop" class="bg-slate-800 hover:bg-slate-700 text-white font-black px-4 py-2.5 rounded-2xl shadow btn-pop text-xs sm:text-sm flex items-center gap-2"><span class="rec-dot"></span> Đang thu ${m}:${s} – Bấm để dừng</button>`;
+        } else if (this.state === 'done') {
+            html = `<audio controls src="${this.url}" class="w-full max-w-xs h-10"></audio>
+                <button type="button" data-act="redo" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-2 rounded-xl text-xs">🔄 Thu lại</button>
+                ${o.confirmLabel ? `<button type="button" data-act="confirm" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-3 py-2 rounded-xl text-xs">${o.confirmLabel}</button>` : ''}`;
+        }
+        this.el.innerHTML = `<div class="flex flex-wrap items-center gap-2">${html}</div><div class="rec-msg text-[11px] font-bold text-rose-600 mt-1"></div>`;
+        this.el.querySelectorAll('[data-act]').forEach(b => b.onclick = () => this[b.dataset.act]());
+    }
+    msg(t) { const m = this.el.querySelector('.rec-msg'); if (m) m.innerText = t || ''; }
+    async start() {
+        const mime = pickRecorderMime();
+        if (mime === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            this.msg('Trình duyệt này chưa hỗ trợ thu âm. Hãy mở trang bằng Safari (iPad/iPhone) hoặc Chrome bản mới.');
+            return;
+        }
+        try {
+            this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (e) {
+            this.msg('Chưa mở được micro. Hãy cho phép trang dùng micro (iPad: Cài đặt > Safari > Micro > Cho phép), rồi bấm thu lại.');
+            return;
+        }
+        const chunks = [];
+        const opt = { audioBitsPerSecond: 40000 };
+        if (mime) opt.mimeType = mime;
+        try { this.rec = new MediaRecorder(this.stream, opt); } catch (e) { this.rec = new MediaRecorder(this.stream); }
+        this.rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        this.rec.onstop = () => {
+            this.mime = (this.rec.mimeType || mime || 'audio/webm').split(';')[0];
+            this.blob = new Blob(chunks, { type: this.mime });
+            if (this.url) URL.revokeObjectURL(this.url);
+            this.url = URL.createObjectURL(this.blob);
+            this.stream.getTracks().forEach(t => t.stop());
+            clearInterval(this.timer);
+            this.state = 'done'; this.render();
+            if (this.opts.onChange) this.opts.onChange(this);
+        };
+        this.rec.start(1000);
+        this.sec = 0; this.state = 'rec'; this.render();
+        this.timer = setInterval(() => {
+            this.sec++;
+            if (this.sec >= this.opts.maxSec) { this.stop(); return; }
+            const b = this.el.querySelector('[data-act="stop"]');
+            if (b) { const m = Math.floor(this.sec / 60), s = String(this.sec % 60).padStart(2, '0'); b.innerHTML = `<span class="rec-dot"></span> Đang thu ${m}:${s} – Bấm để dừng`; }
+        }, 1000);
+    }
+    stop() { if (this.rec && this.rec.state !== 'inactive') this.rec.stop(); }
+    redo() { this.reset(); this.start(); }
+    confirm() { if (this.opts.onConfirm) this.opts.onConfirm(this); }
+    reset() {
+        if (this.state === 'rec') { try { this.rec.onstop = null; this.rec.stop(); this.stream.getTracks().forEach(t => t.stop()); } catch (e) {} clearInterval(this.timer); }
+        if (this.url) URL.revokeObjectURL(this.url);
+        this.blob = null; this.url = null; this.state = 'idle'; this.render();
+        if (this.opts.onChange) this.opts.onChange(this);
+    }
+}
+
+// ---------- FILE ĐÍNH KÈM BTVN: HIỆN ẢNH & TRÌNH PHÁT FILE NGHE ----------
+let lastAttachSig = '';
+function renderHwAttachments(filesMeta) {
+    const box = document.getElementById('homeworkFilesDisplay');
+    if (!box) return;
+    const sig = JSON.stringify(filesMeta || []);
+    if (sig === lastAttachSig && box.childElementCount > 0) return;
+    lastAttachSig = sig;
+    if (!filesMeta || filesMeta.length === 0) { box.innerHTML = ''; return; }
+    box.innerHTML = filesMeta.map((f, idx) => {
+        const dlBtn = `<button type="button" id="btnDownloadFile_${idx}" onclick="downloadHwFile(${idx})" class="bg-amber-400 hover:bg-amber-500 text-slate-900 px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0">⬇️ Tải về</button>`;
+        if (isImageMeta(f)) {
+            return `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2">
+                <div class="flex items-center justify-between gap-2 mb-1.5"><span class="truncate font-extrabold text-xs text-amber-950">🖼️ ${esc(f.name)}</span>${dlBtn}</div>
+                <img data-fid="${esc(f.id)}" alt="${esc(f.name)}" class="hw-img w-full rounded-xl bg-white min-h-[60px] cursor-zoom-in" onclick="if(this.src) openLightbox(this.src)">
+                <div class="text-[10px] text-slate-400 font-bold mt-1 text-center">Chạm vào ảnh để phóng to</div>
+            </div>`;
+        }
+        if (isAudioMeta(f)) {
+            return `<div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5">
+                <div class="flex items-center justify-between gap-2 mb-1.5"><span class="truncate font-extrabold text-xs text-sky-900">🎧 ${esc(f.name)}</span>${dlBtn}</div>
+                <audio data-fid="${esc(f.id)}" controls preload="none" class="w-full h-10"></audio>
+            </div>`;
+        }
+        return `<button type="button" id="btnDownloadFile_${idx}" onclick="downloadHwFile(${idx})" class="w-full text-left bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-300 font-extrabold py-2.5 px-3.5 rounded-2xl shadow-sm btn-pop flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <span class="truncate flex items-center gap-2"><span class="text-base">${getFileIcon(f.name)}</span><span class="truncate">${esc(f.name)}</span></span>
+                <span class="bg-amber-400 text-slate-900 px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0">⬇️ Tải về</span>
+            </button>`;
+    }).join('');
+    box.querySelectorAll('[data-fid]').forEach(async el => {
+        try {
+            const d = await loadFileData(el.dataset.fid);
+            if (!d) { el.insertAdjacentHTML('afterend', '<div class="text-[11px] text-rose-500 font-bold">Không tải được file</div>'); return; }
+            el.src = el.tagName === 'AUDIO' ? dataUrlToObjectUrl(d) : d;
+        } catch (e) { el.insertAdjacentHTML('afterend', '<div class="text-[11px] text-rose-500 font-bold">Lỗi mạng khi tải file</div>'); }
+    });
+}
+
+// Mẹ thu âm bài nghe ngay trên trang -> thêm vào file đính kèm BTVN
+let hwListenRecorder = null;
+function initHwListenRecorder() {
+    const el = document.getElementById('hwRecordBox');
+    if (!el || hwListenRecorder) return;
+    hwListenRecorder = new MiniRecorder(el, {
+        maxSec: 600, startLabel: '🎙️ Mẹ thu âm bài nghe', confirmLabel: '✅ Thêm vào BTVN',
+        onConfirm: async (r) => {
+            if (!r.blob) return;
+            const dataUrl = await blobToDataUrl(r.blob);
+            const now = new Date();
+            const name = `Bai_nghe_${String(now.getHours()).padStart(2, '0')}h${String(now.getMinutes()).padStart(2, '0')}.${extForMime(r.mime)}`;
+            pendingHwFiles.push({ id: newId('f'), name, type: r.mime, size: formatFileSize(r.blob.size), dataUrl, isNew: true });
+            renderParentPendingFiles();
+            document.getElementById('hwFileUploadStatus').innerText = '✅ Đã thêm bản thu. Bấm "Cập Nhật BTVN" để gửi cho con!';
+            r.reset();
+        }
+    });
+}
+
+// ===================================================================
+// PHIẾU BÀI TẬP BẰNG ẢNH
+// ===================================================================
+const SH = { sheets: {}, subs: {}, sig: '', openId: null, openSig: '', local: {}, draftTimer: null, zoom: 1, childRec: null, editor: null, reviewId: null, reviewGrades: {}, listenRec: null, polling: false };
+
+function shSortedSheets() { return Object.values(SH.sheets || {}).filter(s => s && s.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
+function shSub(id) { return (SH.subs && SH.subs[id]) || null; }
+function shAnswers(id) { const s = shSub(id); return (s && s.answers) || {}; }
+function shCountFilled(sheet, answers) { return (sheet.boxes || []).filter(b => String(answers[b.id] || '').trim()).length; }
+function shGradeCount(sheet, sub) {
+    const g = (sub && sub.grades) || {};
+    const total = (sheet.boxes || []).length;
+    const ok = (sheet.boxes || []).filter(b => g[b.id] === true).length;
+    return { ok, total };
+}
+function shStatus(sheet) {
+    const sub = shSub(sheet.id);
+    const st = sub && sub.status;
+    if (st === 'submitted') return { key: 'submitted', label: '📤 Đã nộp – chờ mẹ chấm', cls: 'bg-sky-100 text-sky-800' };
+    if (st === 'graded') { const c = shGradeCount(sheet, sub); return { key: 'graded', label: `✅ Mẹ đã chấm: ${c.ok}/${c.total} đúng`, cls: 'bg-emerald-100 text-emerald-800' }; }
+    if (st === 'returned') return { key: 'returned', label: '↩️ Mẹ trả lại – con sửa nhé', cls: 'bg-amber-100 text-amber-800' };
+    const filled = sub ? shCountFilled(sheet, sub.answers || {}) : 0;
+    if (filled > 0) return { key: 'draft', label: `✏️ Đang làm (${filled}/${(sheet.boxes || []).length})`, cls: 'bg-violet-100 text-violet-800' };
+    return { key: 'new', label: '🆕 Chưa làm', cls: 'bg-rose-100 text-rose-700' };
+}
+
+async function shPoll() {
+    if (!firebaseDbUrl || SH.polling) return;
+    SH.polling = true;
+    try {
+        const [sheets, subs] = await Promise.all([fbGet('chinese_hw_sheets'), fbGet('chinese_hw_submissions')]);
+        SH.sheets = sheets || {}; SH.subs = subs || {};
+        const sig = JSON.stringify([SH.sheets, SH.subs]);
+        if (sig !== SH.sig) { SH.sig = sig; shRenderAll(); }
+    } catch (e) { /* mất mạng: thử lại lần sau */ }
+    finally { SH.polling = false; }
+}
+
+function shRenderAll() {
+    shRenderChildList();
+    shRenderParentList();
+    shUpdateBadge();
+    if (SH.openId) {
+        const sheet = SH.sheets[SH.openId];
+        if (!sheet) { shCloseChild(); return; }
+        const sub = shSub(SH.openId);
+        const sig = JSON.stringify([sheet.boxes, sub && sub.status, sub && sub.grades, sub && sub.comment]);
+        const typing = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('sh-input');
+        const recording = SH.childRec && SH.childRec.state === 'rec';
+        if (sig !== SH.openSig && !typing && !recording) shOpenChild(SH.openId, true);
+    }
+}
+
+function shUpdateBadge() {
+    const n = Object.values(SH.subs || {}).filter(s => s && s.status === 'submitted' && SH.sheets[s.sheetId]).length;
+    const b = document.getElementById('shBadge');
+    if (!b) return;
+    b.innerText = `📥 ${n}`;
+    b.classList.toggle('hidden', n === 0);
+}
+
+// ---------- PHÍA CON ----------
+function shRenderChildList() {
+    const el = document.getElementById('shChildList');
+    if (!el) return;
+    const list = shSortedSheets();
+    if (!firebaseDbUrl) { el.innerHTML = `<p class="text-sm text-slate-400 italic">Cần kết nối đám mây để nhận phiếu bài tập.</p>`; return; }
+    if (list.length === 0) { el.innerHTML = `<p class="text-sm text-slate-400 italic">Chưa có phiếu bài tập nào. Mẹ giao phiếu là sẽ hiện ở đây!</p>`; return; }
+    el.innerHTML = list.map(s => {
+        const st = shStatus(s);
+        const active = SH.openId === s.id;
+        return `<button type="button" onclick="shOpenChild('${esc(s.id)}')" class="text-left w-full p-3 rounded-2xl border-2 btn-pop transition ${active ? 'border-rose-400 bg-rose-50' : 'border-slate-200 bg-white hover:border-rose-300'}">
+            <div class="font-black text-sm text-slate-800 truncate">📝 ${esc(s.title)}</div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                <span class="text-[10px] font-bold text-slate-400">${(s.boxes || []).length} ô · giao ${fmtTime(s.createdAt)}</span>
+                ${s.needAudio ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">🎙️ Có thu âm</span>' : ''}
+                ${s.listenId ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">🎧 Có bài nghe</span>' : ''}
+            </div>
+        </button>`;
+    }).join('');
+}
+
+function shCloseChild() {
+    SH.openId = null; SH.openSig = '';
+    if (SH.childRec) { SH.childRec.reset(); SH.childRec = null; }
+    const w = document.getElementById('shChildWork');
+    w.innerHTML = ''; w.classList.add('hidden');
+    shRenderChildList();
+}
+
+async function shOpenChild(id, keepScroll) {
+    const sheet = SH.sheets[id];
+    if (!sheet) return;
+    const prevId = SH.openId;
+    SH.openId = id;
+    const sub = shSub(id);
+    SH.openSig = JSON.stringify([sheet.boxes, sub && sub.status, sub && sub.grades, sub && sub.comment]);
+    const status = (sub && sub.status) || 'draft';
+    const locked = status === 'submitted' || status === 'graded';
+    if (!SH.local[id] || prevId !== id) SH.local[id] = { ...(sub && sub.answers || {}), ...(SH.local[id] || {}) };
+    const ans = SH.local[id];
+    const st = shStatus(sheet);
+    const grades = (sub && sub.grades) || {};
+    const w = document.getElementById('shChildWork');
+    const scrollPos = keepScroll ? (document.getElementById('shChildScroll') || {}).scrollTop : 0;
+    if (SH.childRec && prevId !== id) { SH.childRec.reset(); SH.childRec = null; }
+    const keepRec = SH.childRec && prevId === id ? SH.childRec : null;
+
+    w.classList.remove('hidden');
+    w.innerHTML = `
+        <div class="border-2 border-rose-200 rounded-3xl p-3 sm:p-4 bg-rose-50/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <div class="font-black text-base sm:text-lg text-rose-900">📝 ${esc(sheet.title)}</div>
+                    <span class="inline-block mt-1 text-[11px] font-black px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                </div>
+                <button type="button" onclick="shCloseChild()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-black px-3 py-2 rounded-xl text-xs">✖ Đóng phiếu</button>
+            </div>
+            ${sub && sub.comment && (status === 'graded' || status === 'returned') ? `<div class="mb-3 p-3 rounded-2xl bg-amber-50 border-2 border-amber-200 text-sm font-bold text-amber-900">💬 Mẹ nhắn: ${esc(sub.comment)}</div>` : ''}
+            ${sheet.listenId ? `<div class="mb-3 p-2.5 rounded-2xl bg-sky-50 border-2 border-sky-200"><div class="text-xs font-black text-sky-800 mb-1">🎧 Nghe bài trước khi làm:</div><audio id="shListenAudio" controls preload="none" class="w-full h-10"></audio></div>` : ''}
+            ${!locked ? `<div class="text-xs font-bold text-slate-500 mb-2">👉 Chạm vào từng ô đỏ để điền đáp án. Bài được tự lưu nháp.</div>` : ''}
+            <div class="flex items-center gap-1.5 mb-2">
+                <span class="text-[11px] font-black text-slate-500">🔍 Cỡ ảnh:</span>
+                ${[1, 1.5, 2].map(z => `<button type="button" onclick="shSetZoom(${z})" class="px-2.5 py-1 rounded-lg text-[11px] font-black ${SH.zoom === z ? 'bg-rose-500 text-white' : 'bg-white border border-slate-300 text-slate-600'}">${z * 100}%</button>`).join('')}
+            </div>
+            <div id="shChildScroll" class="overflow-auto max-h-[80vh] rounded-2xl border-2 border-slate-200 bg-white">
+                <div id="shChildWrap" class="relative" style="width:${SH.zoom * 100}%">
+                    <img id="shChildImg" class="w-full block select-none" draggable="false" alt="Phiếu bài tập">
+                    <div id="shChildLayer" class="absolute inset-0">
+                        ${(sheet.boxes || []).map((b, i) => {
+                            const tall = b.h * (sheet.imgH || 1) > 2.4 * (sheet.lineH || 0.04) * (sheet.imgH || 1);
+                            const g = grades[b.id];
+                            const style = `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%`;
+                            const val = esc(ans[b.id] || '');
+                            const mark = status === 'graded' && g !== undefined ? `<span class="sh-mark ${g ? 'ok' : 'no'}">${g ? '✓' : '✗'}</span>` : '';
+                            const cls = `sh-input ${g === true && status === 'graded' ? 'ok' : ''} ${g === false && status === 'graded' ? 'no' : ''}`;
+                            return tall
+                                ? `<textarea data-bid="${esc(b.id)}" class="${cls}" style="${style}" ${locked ? 'readonly' : ''} placeholder="${i + 1}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${val}</textarea>${mark ? `<div class="sh-markwrap" style="${style}">${mark}</div>` : ''}`
+                                : `<input type="text" data-bid="${esc(b.id)}" class="${cls}" style="${style}" value="${val}" ${locked ? 'readonly' : ''} placeholder="${i + 1}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${mark ? `<div class="sh-markwrap" style="${style}">${mark}</div>` : ''}`;
+                        }).join('')}
+                    </div>
+                </div>
+            </div>
+            ${sheet.needAudio || (sub && sub.audioId) ? `
+            <div class="mt-3 p-3 rounded-2xl bg-pink-50 border-2 border-pink-200">
+                <div class="text-xs font-black text-pink-800 mb-2">🎙️ ${sheet.needAudio ? 'Phiếu này cần con thu âm (đọc / nói bài):' : 'Bản thu âm con đã gửi:'}</div>
+                ${sub && sub.audioId ? `<div class="mb-2"><div class="text-[11px] font-bold text-slate-500 mb-1">Bản đã gửi mẹ:</div><audio id="shSubAudio" controls preload="none" class="w-full h-10"></audio></div>` : ''}
+                ${!locked && sheet.needAudio ? `<div id="shChildRecBox"></div>` : ''}
+            </div>` : ''}
+            ${!locked ? `
+            <div class="mt-4 flex flex-col sm:flex-row gap-2 sm:justify-end">
+                <div id="shSaveState" class="text-[11px] font-bold text-slate-400 self-center"></div>
+                <button type="button" id="shSubmitBtn" onclick="shSubmit()" class="bg-gradient-to-r from-rose-400 to-orange-400 hover:from-rose-500 hover:to-orange-500 text-white font-black text-base px-6 py-3.5 rounded-2xl shadow-lg btn-pop">📤 Nộp bài cho mẹ</button>
+            </div>` : `<div class="mt-3 text-center text-sm font-black ${status === 'graded' ? 'text-emerald-700' : 'text-sky-700'}">${status === 'graded' ? '🎉 Mẹ đã chấm xong bài này!' : '📤 Con đã nộp bài. Chờ mẹ chấm nhé!'}</div>`}
+        </div>`;
+
+    const img = document.getElementById('shChildImg');
+    img.onload = () => shFitInputs();
+    loadFileData(sheet.imageId).then(d => { if (d) img.src = d; else img.alt = 'Không tải được ảnh phiếu'; }).catch(() => { img.alt = 'Lỗi mạng khi tải ảnh'; });
+    if (sheet.listenId) loadFileData(sheet.listenId).then(d => { const a = document.getElementById('shListenAudio'); if (a && d) a.src = dataUrlToObjectUrl(d); });
+    if (sub && sub.audioId) loadFileData(sub.audioId).then(d => { const a = document.getElementById('shSubAudio'); if (a && d) a.src = dataUrlToObjectUrl(d); });
+
+    w.querySelectorAll('.sh-input').forEach(el => {
+        el.addEventListener('input', () => { SH.local[id][el.dataset.bid] = el.value; shGrowInput(el); shQueueDraft(); });
+    });
+    const recBox = document.getElementById('shChildRecBox');
+    if (recBox) {
+        if (keepRec) { keepRec.el = recBox; keepRec.render(); SH.childRec = keepRec; }
+        else SH.childRec = new MiniRecorder(recBox, { maxSec: 300, startLabel: '🎙️ Con bấm để thu âm' });
+    }
+    if (!SH.resizeObs) { SH.resizeObs = new ResizeObserver(() => shFitInputs()); }
+    SH.resizeObs.disconnect(); SH.resizeObs.observe(document.getElementById('shChildWrap'));
+    if (keepScroll && scrollPos) document.getElementById('shChildScroll').scrollTop = scrollPos;
+    shRenderChildList();
+    if (!keepScroll) w.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function shSetZoom(z) { SH.zoom = z; if (SH.openId) shOpenChild(SH.openId, true); }
+
+function shFitInputs() {
+    document.querySelectorAll('#shChildLayer .sh-input').forEach(el => {
+        const h = el.getBoundingClientRect().height;
+        if (!h) return;
+        const fs = el.tagName === 'TEXTAREA' ? Math.max(12, Math.min(32, h * 0.4)) : Math.max(11, Math.min(44, h * 0.6));
+        el.style.fontSize = fs + 'px';
+        shGrowInput(el);
+    });
+}
+// Ô nhỏ (ví dụ chỗ "……") tự giãn rộng sang phải khi con gõ dài hơn ô
+function shGrowInput(el) {
+    if (el.tagName !== 'INPUT') return;
+    if (!el.dataset.w0) el.dataset.w0 = el.style.width;
+    el.style.width = el.dataset.w0;
+    const layerW = el.parentElement.getBoundingClientRect().width;
+    if (!layerW) return;
+    const need = el.scrollWidth + 6;
+    if (need > el.clientWidth + 2) {
+        const left = parseFloat(el.style.left) / 100 * layerW;
+        const maxW = Math.max(el.clientWidth, layerW - left - 2);
+        el.style.width = (Math.min(need, maxW) / layerW * 100) + '%';
+    }
+}
+
+function shQueueDraft() {
+    const s = document.getElementById('shSaveState');
+    if (s) s.innerText = '✏️ Đang lưu nháp...';
+    clearTimeout(SH.draftTimer);
+    SH.draftTimer = setTimeout(shSaveDraft, 1200);
+}
+async function shSaveDraft() {
+    const id = SH.openId;
+    if (!id || !firebaseDbUrl) return;
+    const sub = shSub(id);
+    const patch = { sheetId: id, answers: SH.local[id] || {}, updatedAt: Date.now() };
+    if (!sub || !sub.status) patch.status = 'draft';
+    try {
+        await fbWrite('PATCH', `chinese_hw_submissions/${id}`, patch);
+        SH.subs[id] = { ...(sub || {}), ...patch };
+        const s = document.getElementById('shSaveState');
+        if (s) s.innerText = '☁️ Đã lưu nháp';
+    } catch (e) {
+        const s = document.getElementById('shSaveState');
+        if (s) s.innerText = '⚠️ Mất mạng, chưa lưu được nháp';
+    }
+}
+
+async function shSubmit() {
+    const id = SH.openId;
+    const sheet = SH.sheets[id];
+    if (!sheet) return;
+    const ans = SH.local[id] || {};
+    const empty = (sheet.boxes || []).filter(b => !String(ans[b.id] || '').trim()).length;
+    if (empty > 0 && !confirm(`Con còn ${empty} ô chưa điền. Con vẫn muốn nộp bài cho mẹ chứ?`)) return;
+    const sub = shSub(id);
+    const rec = SH.childRec;
+    if (sheet.needAudio && !(rec && rec.blob) && !(sub && sub.audioId)) {
+        if (!confirm('Phiếu này cần thu âm mà con chưa thu. Con vẫn nộp bài chứ?')) return;
+    }
+    if (rec && rec.state === 'rec') { alert('Con bấm dừng thu âm trước rồi mới nộp bài nhé!'); return; }
+    const btn = document.getElementById('shSubmitBtn');
+    btn.disabled = true; btn.innerText = '⏳ Đang gửi bài cho mẹ...';
+    try {
+        clearTimeout(SH.draftTimer);
+        const patch = { sheetId: id, answers: ans, status: 'submitted', submittedAt: Date.now(), updatedAt: Date.now() };
+        if (rec && rec.blob) {
+            const aid = newId('a');
+            const dataUrl = await blobToDataUrl(rec.blob);
+            await uploadFileData(aid, `Ghi_am_${safeFileName(sheet.title)}.${extForMime(rec.mime)}`, rec.mime, dataUrl);
+            if (sub && sub.audioId) fbWrite('DELETE', `chinese_grade4_files/${sub.audioId}`).catch(() => {});
+            patch.audioId = aid; patch.audioType = rec.mime;
+        }
+        await fbWrite('PATCH', `chinese_hw_submissions/${id}`, patch);
+        SH.subs[id] = { ...(sub || {}), ...patch };
+        if (SH.childRec) { SH.childRec.reset(); SH.childRec = null; }
+        alert('🎉 Con đã nộp bài cho mẹ thành công!');
+        SH.sig = '';
+        shOpenChild(id, true);
+        shRenderChildList(); shUpdateBadge();
+    } catch (e) {
+        alert('❌ Chưa nộp được bài (lỗi mạng). Con thử lại nhé!\n' + e.message);
+        btn.disabled = false; btn.innerText = '📤 Nộp bài cho mẹ';
+    }
+}
+
+// ---------- VẼ ẢNH BÀI LÀM (để mẹ tải về) ----------
+function wrapText(ctx, text, maxW) {
+    const lines = [];
+    String(text).split('\n').forEach(par => {
+        let line = '';
+        for (const ch of Array.from(par)) {
+            const test = line + ch;
+            if (ctx.measureText(test).width > maxW && line) {
+                const sp = line.lastIndexOf(' ');
+                if (sp > 0 && /[a-zA-ZÀ-ỹ]/.test(ch)) { lines.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; }
+                else { lines.push(line); line = ch; }
+            } else line = test;
+        }
+        lines.push(line);
+    });
+    return lines;
+}
+async function shRenderComposite(sheet, sub, answersOverride) {
+    const dataUrl = await loadFileData(sheet.imageId);
+    if (!dataUrl) throw new Error('Không tải được ảnh phiếu');
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
+    const W = img.naturalWidth, H = img.naturalHeight, foot = Math.max(40, Math.round(W * 0.035));
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H + foot;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H + foot);
+    ctx.drawImage(img, 0, 0);
+    const ans = answersOverride || (sub && sub.answers) || {};
+    const grades = (sub && sub.grades) || {};
+    const font = '"Noto Sans SC","PingFang SC","Microsoft YaHei","Heiti SC",Nunito,sans-serif';
+    (sheet.boxes || []).forEach(b => {
+        const x = b.x * W, y = b.y * H, h = b.h * H;
+        let w = b.w * W;
+        const text = String(ans[b.id] || '').trim();
+        if (text && !text.includes('\n') && h < 2.4 * (sheet.lineH || 0.04) * H) {
+            ctx.font = `bold ${Math.min(h * 0.72, 60)}px ${font}`;
+            const need = ctx.measureText(text).width / 0.94 + 6;
+            if (need > w) w = Math.min(need, Math.max(w, W - x - 4));
+        }
+        const g = grades[b.id];
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.fillRect(x, y, w, h);
+        ctx.lineWidth = Math.max(2, W / 600);
+        ctx.strokeStyle = g === true ? '#16a34a' : g === false ? '#dc2626' : '#f43f5e';
+        ctx.strokeRect(x, y, w, h);
+        if (text) {
+            let fs = Math.min(h * 0.72, 60), lines;
+            for (; fs > 8; fs *= 0.9) {
+                ctx.font = `bold ${fs}px ${font}`;
+                lines = wrapText(ctx, text, w * 0.94);
+                if (lines.length * fs * 1.15 <= h * 0.96 && lines.every(l => ctx.measureText(l).width <= w * 0.96)) break;
+            }
+            ctx.font = `bold ${fs}px ${font}`;
+            lines = wrapText(ctx, text, w * 0.94);
+            ctx.fillStyle = '#1d4ed8'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+            const total = lines.length * fs * 1.15;
+            lines.forEach((l, k) => ctx.fillText(l, x + w / 2, y + h / 2 - total / 2 + fs * 1.15 * (k + 0.5)));
+        }
+        if (g === true || g === false) {
+            const ms = Math.max(18, Math.min(h * 0.8, 48));
+            ctx.font = `bold ${ms}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+            ctx.fillStyle = g ? '#16a34a' : '#dc2626';
+            ctx.fillText(g ? '✓' : '✗', x + w + ms * 0.1, y - ms * 0.15);
+        }
+    });
+    ctx.fillStyle = '#fff1f2'; ctx.fillRect(0, H, W, foot);
+    ctx.fillStyle = '#9f1239'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `bold ${Math.round(foot * 0.42)}px Nunito, sans-serif`;
+    const c2 = shGradeCount(sheet, sub);
+    const info = `Bài làm: ${sheet.title}   ·   Nộp lúc ${fmtTime(sub && sub.submittedAt) || '—'}${sub && sub.status === 'graded' ? `   ·   Đúng ${c2.ok}/${c2.total}` : ''}`;
+    ctx.fillText(info, foot * 0.4, H + foot / 2);
+    return c;
+}
+
+// ---------- PHÍA MẸ: TẠO PHIẾU & SỬA Ô ----------
+function shResetEditor() {
+    SH.editor = null;
+    document.getElementById('shEditorArea').classList.add('hidden');
+    document.getElementById('shImageInput').value = '';
+    document.getElementById('shDetectStatus').innerText = '';
+    const li = document.getElementById('shListenInput'); if (li) li.value = '';
+    if (SH.listenRec) SH.listenRec.reset();
+    document.getElementById('shStep1').classList.remove('hidden');
+}
+
+async function shHandleImage(file) {
+    const st = document.getElementById('shDetectStatus');
+    if (!file) return;
+    st.innerText = '⏳ Đang xử lý ảnh và tự tìm ô trống... (vài giây)';
+    try {
+        await new Promise(r => setTimeout(r, 30));
+        const res = await BlankDetector.prepare(file, 1600);
+        let q = 0.82, dataUrl = res.canvas.toDataURL('image/jpeg', q);
+        while (dataUrl.length > 2400000 && q > 0.5) { q -= 0.1; dataUrl = res.canvas.toDataURL('image/jpeg', q); }
+        SH.editor = {
+            editingId: null, dataUrl, imgW: res.canvas.width, imgH: res.canvas.height,
+            lineH: res.textHeight / res.canvas.height, textW: res.textHeight / res.canvas.width,
+            boxes: res.boxes.map(b => ({ id: newId('b'), x: b.x, y: b.y, w: b.w, h: b.h })), sel: -1
+        };
+        document.getElementById('shTitle').value = `Phiếu ${fmtTime(Date.now()).split(' ')[1]} - ${file.name.replace(/\.[^.]+$/, '').slice(0, 30)}`;
+        document.getElementById('shNeedAudio').checked = false;
+        st.innerText = `✅ Tự tìm được ${SH.editor.boxes.length} ô trống${res.angle ? ` (đã xoay thẳng ảnh ${Math.abs(res.angle).toFixed(1)}°)` : ''}. Mẹ kiểm tra lại các ô bên dưới nhé.`;
+        shShowEditor();
+    } catch (e) {
+        st.innerText = '❌ ' + (e.message || 'Không xử lý được ảnh');
+    }
+}
+
+async function shEditSheet(id) {
+    const sheet = SH.sheets[id];
+    if (!sheet) return;
+    const st = document.getElementById('shDetectStatus');
+    st.innerText = '⏳ Đang mở phiếu...';
+    const dataUrl = await loadFileData(sheet.imageId);
+    if (!dataUrl) { st.innerText = '❌ Không tải được ảnh phiếu'; return; }
+    SH.editor = { editingId: id, dataUrl, imgW: sheet.imgW, imgH: sheet.imgH, lineH: sheet.lineH || 0.03, textW: sheet.textW || 0.02, boxes: (sheet.boxes || []).map(b => ({ ...b })), sel: -1 };
+    document.getElementById('shTitle').value = sheet.title || '';
+    document.getElementById('shNeedAudio').checked = !!sheet.needAudio;
+    st.innerText = `✏️ Đang sửa phiếu "${sheet.title}". Đáp án con đã điền ở các ô cũ vẫn được giữ.`;
+    shShowEditor();
+}
+
+function shShowEditor() {
+    const E = SH.editor;
+    document.getElementById('shStep1').classList.toggle('hidden', !!E.editingId);
+    document.getElementById('shEditorArea').classList.remove('hidden');
+    document.getElementById('shListenRow').classList.toggle('hidden', !!E.editingId);
+    document.getElementById('shPublishBtn').innerText = E.editingId ? '💾 Lưu thay đổi phiếu' : '📤 Giao phiếu cho con';
+    document.getElementById('shRedetectBtn').classList.toggle('hidden', !!E.editingId);
+    const img = document.getElementById('shEditorImg');
+    img.src = E.dataUrl;
+    shSetEditorZoom(1);
+    shRenderEditorBoxes();
+    if (!SH.listenRec && document.getElementById('shListenRecBox')) {
+        SH.listenRec = new MiniRecorder(document.getElementById('shListenRecBox'), { maxSec: 600, startLabel: '🎙️ Mẹ thu âm bài nghe cho phiếu' });
+    }
+    document.getElementById('shEditorArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function shSetEditorZoom(z) {
+    document.getElementById('shEditorWrap').style.width = (z * 100) + '%';
+    document.querySelectorAll('[data-ezoom]').forEach(b => {
+        const on = parseFloat(b.dataset.ezoom) === z;
+        b.className = `px-2.5 py-1 rounded-lg text-[11px] font-black ${on ? 'bg-rose-500 text-white' : 'bg-white border border-slate-300 text-slate-600'}`;
+    });
+}
+
+function shRenderEditorBoxes() {
+    const E = SH.editor, layer = document.getElementById('shEditorLayer');
+    if (!E) return;
+    layer.innerHTML = E.boxes.map((b, i) => `
+        <div class="sh-box ${E.sel === i ? 'sel' : ''}" data-i="${i}" style="left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%">
+            <span class="sh-num">${i + 1}</span>
+            <button type="button" class="sh-del" data-del="${i}" title="Xóa ô">✖</button>
+            <div class="sh-handle" data-h="${i}"></div>
+        </div>`).join('');
+    document.getElementById('shBoxCount').innerText = `${E.boxes.length} ô`;
+}
+
+function shDefaultBoxSize() {
+    const E = SH.editor;
+    if (E.boxes.length) {
+        const ws = E.boxes.map(b => b.w).sort((a, b) => a - b), hs = E.boxes.map(b => b.h).sort((a, b) => a - b);
+        return { w: ws[Math.floor(ws.length / 2)], h: hs[Math.floor(hs.length / 2)] };
+    }
+    return { w: Math.min(0.4, Math.max(0.1, E.textW * 4)), h: Math.min(0.2, Math.max(0.03, E.lineH * 1.5)) };
+}
+
+function shInitEditorEvents() {
+    const layer = document.getElementById('shEditorLayer');
+    let drag = null;
+    const norm = (e) => { const r = layer.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, r }; };
+    const clamp = (b) => { b.w = Math.max(0.01, Math.min(1, b.w)); b.h = Math.max(0.008, Math.min(1, b.h)); b.x = Math.max(0, Math.min(1 - b.w, b.x)); b.y = Math.max(0, Math.min(1 - b.h, b.y)); };
+    layer.addEventListener('pointerdown', (e) => {
+        const E = SH.editor; if (!E) return;
+        const del = e.target.closest('.sh-del');
+        if (del) { e.preventDefault(); e.stopPropagation(); E.boxes.splice(+del.dataset.del, 1); E.sel = -1; shRenderEditorBoxes(); return; }
+        const p = norm(e);
+        const h = e.target.closest('.sh-handle');
+        const bx = e.target.closest('.sh-box');
+        if (h) { const i = +h.dataset.h; E.sel = i; drag = { mode: 'resize', i, p0: p, b0: { ...E.boxes[i] } }; }
+        else if (bx) { const i = +bx.dataset.i; E.sel = i; drag = { mode: 'move', i, p0: p, b0: { ...E.boxes[i] } }; }
+        else { drag = { mode: 'bg', p0: p, mouse: e.pointerType === 'mouse' }; }
+        if (drag.mode !== 'bg' || drag.mouse) { try { layer.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); }
+        if (drag.mode !== 'bg') { layer.querySelectorAll('.sh-box').forEach(el => el.classList.toggle('sel', +el.dataset.i === E.sel)); }
+    });
+    layer.addEventListener('pointermove', (e) => {
+        const E = SH.editor; if (!E || !drag) return;
+        const p = norm(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
+        if (drag.mode === 'move' || drag.mode === 'resize') {
+            const b = E.boxes[drag.i];
+            if (drag.mode === 'move') { b.x = drag.b0.x + dx; b.y = drag.b0.y + dy; }
+            else { b.w = drag.b0.w + dx; b.h = drag.b0.h + dy; }
+            clamp(b);
+            const el = layer.querySelector(`.sh-box[data-i="${drag.i}"]`);
+            if (el) { el.style.left = b.x * 100 + '%'; el.style.top = b.y * 100 + '%'; el.style.width = b.w * 100 + '%'; el.style.height = b.h * 100 + '%'; }
+        } else if (drag.mouse) {
+            let t = document.getElementById('shTempBox');
+            if (!t) { t = document.createElement('div'); t.id = 'shTempBox'; t.className = 'sh-box sel'; layer.appendChild(t); }
+            t.style.left = Math.min(p.x, drag.p0.x) * 100 + '%'; t.style.top = Math.min(p.y, drag.p0.y) * 100 + '%';
+            t.style.width = Math.abs(dx) * 100 + '%'; t.style.height = Math.abs(dy) * 100 + '%';
+        }
+    });
+    const end = (e, cancelled) => {
+        const E = SH.editor; if (!E || !drag) { drag = null; return; }
+        const d = drag; drag = null;
+        const t = document.getElementById('shTempBox'); if (t) t.remove();
+        if (cancelled) { shRenderEditorBoxes(); return; }
+        if (d.mode === 'bg') {
+            const p = norm(e);
+            const px = Math.abs(p.x - d.p0.x) * p.r.width, py = Math.abs(p.y - d.p0.y) * p.r.height;
+            if (px < 8 && py < 8) {
+                const s = shDefaultBoxSize();
+                const b = { id: newId('b'), x: p.x - s.w / 2, y: p.y - s.h / 2, w: s.w, h: s.h };
+                clamp(b); E.boxes.push(b); E.sel = E.boxes.length - 1;
+            } else if (d.mouse && px > 10 && py > 8) {
+                const b = { id: newId('b'), x: Math.min(p.x, d.p0.x), y: Math.min(p.y, d.p0.y), w: Math.abs(p.x - d.p0.x), h: Math.abs(p.y - d.p0.y) };
+                clamp(b); E.boxes.push(b); E.sel = E.boxes.length - 1;
+            } else { E.sel = -1; }
+        }
+        shRenderEditorBoxes();
+    };
+    layer.addEventListener('pointerup', (e) => end(e, false));
+    layer.addEventListener('pointercancel', (e) => end(e, true));
+}
+
+async function shRedetect() {
+    const E = SH.editor; if (!E) return;
+    const st = document.getElementById('shDetectStatus');
+    st.innerText = '⏳ Đang tìm lại ô trống...';
+    const img = new Image();
+    img.src = E.dataUrl;
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    c.getContext('2d').drawImage(img, 0, 0);
+    const res = BlankDetector.detect(c);
+    E.boxes = res.boxes.map(b => ({ id: newId('b'), x: b.x, y: b.y, w: b.w, h: b.h })); E.sel = -1;
+    shRenderEditorBoxes();
+    st.innerText = `✅ Tìm được ${E.boxes.length} ô trống.`;
+}
+function shClearBoxes() { if (SH.editor && confirm('Xóa hết các ô trên ảnh?')) { SH.editor.boxes = []; SH.editor.sel = -1; shRenderEditorBoxes(); } }
+
+async function shPublish() {
+    const E = SH.editor; if (!E) return;
+    if (!firebaseDbUrl) { alert('Cần kết nối đám mây (Firebase) để giao phiếu cho con.'); return; }
+    const title = document.getElementById('shTitle').value.trim() || 'Phiếu bài tập';
+    const needAudio = document.getElementById('shNeedAudio').checked;
+    if (E.boxes.length === 0 && !needAudio && !confirm('Phiếu chưa có ô trống nào để con điền. Mẹ vẫn giao chứ?')) return;
+    const btn = document.getElementById('shPublishBtn');
+    btn.disabled = true; const old = btn.innerText; btn.innerText = '⏳ Đang tải lên mây...';
+    const boxes = E.boxes.map(b => ({ id: b.id, x: +b.x.toFixed(5), y: +b.y.toFixed(5), w: +b.w.toFixed(5), h: +b.h.toFixed(5) }));
+    try {
+        if (E.editingId) {
+            await fbWrite('PATCH', `chinese_hw_sheets/${E.editingId}`, { title, needAudio, boxes, updatedAt: Date.now() });
+            alert('✅ Đã lưu thay đổi phiếu!');
+        } else {
+            const id = newId('sh');
+            const imageId = newId('img');
+            await uploadFileData(imageId, `${safeFileName(title)}.jpg`, 'image/jpeg', E.dataUrl);
+            const sheet = { id, title, createdAt: Date.now(), imageId, imgW: E.imgW, imgH: E.imgH, lineH: E.lineH, textW: E.textW, boxes, needAudio };
+            const lf = document.getElementById('shListenInput').files[0];
+            if (lf) {
+                if (lf.size > 8 * 1024 * 1024) throw new Error('File nghe nặng quá 8MB, mẹ chọn file nhỏ hơn nhé.');
+                const lid = newId('ls');
+                await uploadFileData(lid, lf.name, lf.type || 'audio/mpeg', await blobToDataUrl(lf));
+                sheet.listenId = lid; sheet.listenName = lf.name;
+            } else if (SH.listenRec && SH.listenRec.blob) {
+                const lid = newId('ls');
+                await uploadFileData(lid, `Bai_nghe.${extForMime(SH.listenRec.mime)}`, SH.listenRec.mime, await blobToDataUrl(SH.listenRec.blob));
+                sheet.listenId = lid; sheet.listenName = 'Bản thu của mẹ';
+            }
+            await fbWrite('PUT', `chinese_hw_sheets/${id}`, sheet);
+            alert('✅ Đã giao phiếu cho con! Trên máy của con sẽ hiện trong mục "Phiếu Bài Tập".');
+        }
+        shResetEditor();
+        SH.sig = ''; await shPoll();
+    } catch (e) {
+        alert('❌ Lỗi: ' + e.message);
+    } finally { btn.disabled = false; btn.innerText = old; }
+}
+
+async function shDeleteSheet(id) {
+    const s = SH.sheets[id]; if (!s) return;
+    if (!confirm(`Xóa hẳn phiếu "${s.title}" và bài làm của con? Không khôi phục được.`)) return;
+    const sub = shSub(id);
+    try {
+        await fbWrite('DELETE', `chinese_hw_sheets/${id}`);
+        await fbWrite('DELETE', `chinese_hw_submissions/${id}`);
+        [s.imageId, s.listenId, sub && sub.audioId].filter(Boolean).forEach(fid => fbWrite('DELETE', `chinese_grade4_files/${fid}`).catch(() => {}));
+        if (SH.reviewId === id) shCloseReview();
+        if (SH.openId === id) shCloseChild();
+        SH.sig = ''; await shPoll();
+    } catch (e) { alert('❌ Không xóa được: ' + e.message); }
+}
+
+// ---------- PHÍA MẸ: DANH SÁCH & CHẤM BÀI ----------
+function shRenderParentList() {
+    const el = document.getElementById('shParentList');
+    if (!el) return;
+    const list = shSortedSheets();
+    if (list.length === 0) { el.innerHTML = `<p class="text-xs text-slate-400 italic">Chưa giao phiếu nào.</p>`; return; }
+    el.innerHTML = list.map(s => {
+        const st = shStatus(s);
+        const hot = st.key === 'submitted';
+        return `<div class="p-2.5 rounded-xl border-2 ${hot ? 'border-sky-400 bg-sky-50' : 'border-rose-100 bg-white'}">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="font-extrabold text-xs text-slate-800 truncate">${esc(s.title)}</div>
+                    <div class="text-[10px] text-slate-400 font-bold">${(s.boxes || []).length} ô · giao ${fmtTime(s.createdAt)}${s.needAudio ? ' · 🎙️' : ''}${s.listenId ? ' · 🎧' : ''}</div>
+                    <span class="inline-block mt-1 text-[10px] font-black px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="shOpenReview('${esc(s.id)}')" class="bg-sky-500 hover:bg-sky-600 text-white font-black px-2.5 py-1.5 rounded-lg text-[11px]">👀 Xem & chấm</button>
+                <button type="button" onclick="shEditSheet('${esc(s.id)}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2.5 py-1.5 rounded-lg text-[11px]">✏️ Sửa ô</button>
+                <button type="button" onclick="shDeleteSheet('${esc(s.id)}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-2.5 py-1.5 rounded-lg text-[11px]">🗑️ Xóa</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function shCloseReview() { SH.reviewId = null; const r = document.getElementById('shReviewArea'); r.innerHTML = ''; r.classList.add('hidden'); }
+
+async function shOpenReview(id) {
+    const sheet = SH.sheets[id]; if (!sheet) return;
+    SH.sig = ''; await shPoll();
+    const sub = shSub(id) || {};
+    SH.reviewId = id;
+    SH.reviewGrades = { ...(sub.grades || {}) };
+    const ans = sub.answers || {};
+    const r = document.getElementById('shReviewArea');
+    r.classList.remove('hidden');
+    const st = shStatus(sheet);
+    r.innerHTML = `
+        <div class="border-2 border-sky-300 rounded-2xl p-3 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div>
+                    <div class="font-black text-sm text-sky-900">👀 Bài làm: ${esc(sheet.title)}</div>
+                    <div class="text-[11px] font-bold text-slate-500">${sub.submittedAt ? 'Con nộp lúc ' + fmtTime(sub.submittedAt) : 'Con chưa nộp (đang xem bản nháp)'} · <span class="px-1.5 rounded-full ${st.cls}">${st.label}</span></div>
+                </div>
+                <button type="button" onclick="shCloseReview()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-black px-3 py-1.5 rounded-xl text-xs">✖ Đóng</button>
+            </div>
+            <div class="text-[11px] font-bold text-emerald-700 mb-2">💡 Chạm vào từng ô để chấm: lần 1 = ✓ đúng, lần 2 = ✗ sai, lần 3 = bỏ chấm.
+                <button type="button" onclick="shGradeAll(true)" class="ml-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-lg">✓ Đúng hết</button>
+                <button type="button" onclick="shGradeAll(null)" class="ml-1 bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-lg">Bỏ chấm hết</button>
+            </div>
+            <div class="overflow-auto max-h-[80vh] rounded-xl border border-slate-200">
+                <div class="relative" style="width:100%">
+                    <img id="shReviewImg" class="w-full block select-none" draggable="false">
+                    <div class="absolute inset-0" id="shReviewLayer">
+                        ${(sheet.boxes || []).map(b => `<div class="sh-ans" data-bid="${esc(b.id)}" style="left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%"><span class="sh-ans-t">${esc(ans[b.id] || '')}</span><span class="sh-ans-m"></span></div>`).join('')}
+                    </div>
+                </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 mt-3">
+                <div class="space-y-2">
+                    ${sub.audioId ? `<div class="p-2 rounded-xl bg-pink-50 border border-pink-200"><div class="text-[11px] font-black text-pink-800 mb-1">🎙️ Bản thu âm của con:</div><audio id="shReviewAudio" controls preload="none" class="w-full h-10"></audio>
+                        <button type="button" onclick="shDownloadAudio('${esc(id)}')" class="mt-1 bg-pink-500 hover:bg-pink-600 text-white font-black px-3 py-1.5 rounded-lg text-[11px]">⬇️ Tải file ghi âm</button></div>`
+                        : (sheet.needAudio ? '<div class="text-[11px] font-bold text-slate-400">Con chưa gửi bản thu âm.</div>' : '')}
+                    <button type="button" onclick="shDownloadComposite('${esc(id)}')" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-black py-2.5 rounded-xl text-xs shadow btn-pop">⬇️ Tải ảnh bài làm của con</button>
+                </div>
+                <div class="space-y-2">
+                    <textarea id="shReviewComment" rows="2" placeholder="Lời nhắn của mẹ cho con (không bắt buộc)" class="w-full p-2 rounded-xl border border-sky-300 text-xs">${esc(sub.comment || '')}</textarea>
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                        <span>⭐ Thưởng thêm sao:</span>
+                        <select id="shReviewBonus" class="p-1.5 rounded-lg border border-sky-300 text-xs font-bold">
+                            ${[0, 1, 2, 3, 5].map(n => `<option value="${n}" ${(sub.bonusStars || 0) === n ? 'selected' : ''}>${n}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="shSaveGrade()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-black py-2.5 rounded-xl text-xs shadow btn-pop">💾 Lưu chấm bài</button>
+                        <button type="button" onclick="shReturnSheet()" class="flex-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-black py-2.5 rounded-xl text-xs shadow btn-pop">↩️ Trả lại cho con sửa</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    const img = document.getElementById('shReviewImg');
+    img.onload = () => shFitReview();
+    loadFileData(sheet.imageId).then(d => { if (d) img.src = d; });
+    if (sub.audioId) loadFileData(sub.audioId).then(d => { const a = document.getElementById('shReviewAudio'); if (a && d) a.src = dataUrlToObjectUrl(d); });
+    document.querySelectorAll('#shReviewLayer .sh-ans').forEach(el => {
+        el.onclick = () => {
+            const k = el.dataset.bid, g = SH.reviewGrades[k];
+            if (g === undefined || g === null) SH.reviewGrades[k] = true; else if (g === true) SH.reviewGrades[k] = false; else delete SH.reviewGrades[k];
+            shPaintGrades();
+        };
+    });
+    shPaintGrades();
+    r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function shFitReview() {
+    document.querySelectorAll('#shReviewLayer .sh-ans').forEach(el => {
+        const h = el.getBoundingClientRect().height;
+        el.style.fontSize = Math.max(10, Math.min(40, h * 0.55)) + 'px';
+        if (!el.dataset.w0) el.dataset.w0 = el.style.width;
+        el.style.width = el.dataset.w0;
+        const t = el.querySelector('.sh-ans-t');
+        const layerW = el.parentElement.getBoundingClientRect().width;
+        if (t && layerW && t.scrollWidth + 8 > el.clientWidth && !t.textContent.includes('\n') && h < 70) {
+            const left = parseFloat(el.style.left) / 100 * layerW;
+            el.style.width = (Math.min(t.scrollWidth + 10, layerW - left - 2) / layerW * 100) + '%';
+        }
+    });
+}
+function shPaintGrades() {
+    document.querySelectorAll('#shReviewLayer .sh-ans').forEach(el => {
+        const g = SH.reviewGrades[el.dataset.bid];
+        el.classList.toggle('ok', g === true); el.classList.toggle('no', g === false);
+        el.querySelector('.sh-ans-m').innerText = g === true ? '✓' : g === false ? '✗' : '';
+    });
+}
+function shGradeAll(v) {
+    const sheet = SH.sheets[SH.reviewId]; if (!sheet) return;
+    (sheet.boxes || []).forEach(b => { if (v === null) delete SH.reviewGrades[b.id]; else SH.reviewGrades[b.id] = v; });
+    shPaintGrades();
+}
+async function shSaveGrade() {
+    const id = SH.reviewId; if (!id) return;
+    const sub = shSub(id) || {};
+    const bonus = parseInt(document.getElementById('shReviewBonus').value) || 0;
+    const patch = { sheetId: id, grades: SH.reviewGrades, comment: document.getElementById('shReviewComment').value.trim(), status: 'graded', gradedAt: Date.now(), bonusStars: bonus, bonusAwarded: bonus };
+    try {
+        await fbWrite('PATCH', `chinese_hw_submissions/${id}`, patch);
+        const diff = bonus - (sub.bonusAwarded || 0);
+        if (diff !== 0) { appData.stars = Math.max(0, (appData.stars || 0) + diff); saveData(); }
+        SH.subs[id] = { ...sub, ...patch };
+        alert('✅ Đã lưu chấm bài' + (diff > 0 ? ` và thưởng thêm ${diff} ⭐ cho con!` : '!'));
+        SH.sig = ''; await shPoll(); shOpenReview(id);
+    } catch (e) { alert('❌ Lỗi lưu: ' + e.message); }
+}
+async function shReturnSheet() {
+    const id = SH.reviewId; if (!id) return;
+    if (!confirm('Trả bài để con sửa lại? Con sẽ thấy lời nhắn của mẹ và làm tiếp được.')) return;
+    try {
+        await fbWrite('PATCH', `chinese_hw_submissions/${id}`, { sheetId: id, status: 'returned', comment: document.getElementById('shReviewComment').value.trim(), grades: SH.reviewGrades, updatedAt: Date.now() });
+        alert('↩️ Đã trả bài cho con sửa.');
+        SH.sig = ''; await shPoll(); shOpenReview(id);
+    } catch (e) { alert('❌ Lỗi: ' + e.message); }
+}
+async function shDownloadComposite(id) {
+    const sheet = SH.sheets[id]; if (!sheet) return;
+    try {
+        const sub = { ...(shSub(id) || {}), grades: SH.reviewId === id ? SH.reviewGrades : (shSub(id) || {}).grades };
+        const c = await shRenderComposite(sheet, sub);
+        downloadDataUrl(c.toDataURL('image/jpeg', 0.9), `Bai_lam_${safeFileName(sheet.title)}.jpg`);
+    } catch (e) { alert('❌ Không tạo được ảnh bài làm: ' + e.message); }
+}
+async function shDownloadAudio(id) {
+    const sub = shSub(id); const sheet = SH.sheets[id];
+    if (!sub || !sub.audioId) return;
+    const d = await loadFileData(sub.audioId);
+    if (d) downloadDataUrl(d, `Ghi_am_${safeFileName(sheet && sheet.title)}.${extForMime(sub.audioType || d.slice(5, d.indexOf(';')))}`);
+}
+
+// ---------- KHỞI ĐỘNG ----------
+window.addEventListener('load', () => {
+    document.getElementById('shImageInput').addEventListener('change', e => shHandleImage(e.target.files[0]));
+    shInitEditorEvents();
+    initHwListenRecorder();
+    shRenderChildList();
+    setTimeout(shPoll, 300);
+    setInterval(shPoll, 6000);
+});
+
     </script>
 </body>
 </html>
